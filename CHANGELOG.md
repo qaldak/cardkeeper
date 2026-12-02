@@ -1,3 +1,9 @@
+## [0.28.1](https://github.com/qaldak/cardkeeper/compare/v0.28.0...v0.28.1) (2026-12-02)
+
+### Maintenance
+
+* npm: Bump @nuxtjs/i18n from 10.6.0 to 10.7.0 in /app ([d55184a](https://github.com/qaldak/cardkeeper/commit/d55184acbe32790f85f9f1ae4d3322380b433219))
+
 ## [0.28.0](https://github.com/qaldak/cardkeeper/compare/v0.27.10...v0.28.0) (2026-11-25)
 
 ### Features
