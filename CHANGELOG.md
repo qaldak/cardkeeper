@@ -1,3 +1,9 @@
+## [0.28.2](https://github.com/qaldak/cardkeeper/compare/v0.28.1...v0.28.2) (2026-12-02)
+
+### Maintenance
+
+* npm: Bump nuxt from 4.6.4 to 4.7.0 in /app ([5da96f3](https://github.com/qaldak/cardkeeper/commit/5da96f311d50fd9ed82b6bd99410f93502ff1927))
+
 ## [0.28.1](https://github.com/qaldak/cardkeeper/compare/v0.28.0...v0.28.1) (2026-12-02)
 
 ### Maintenance
