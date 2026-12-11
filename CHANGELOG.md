@@ -1,3 +1,9 @@
+## [0.28.7](https://github.com/qaldak/cardkeeper/compare/v0.28.6...v0.28.7) (2026-12-11)
+
+### Performance
+
+* shrink the runtime image by about half ([db6b5b7](https://github.com/qaldak/cardkeeper/commit/db6b5b7daa8a82724d3d7967b3b1a0d0930070d1)), closes [#96](https://github.com/qaldak/cardkeeper/issues/96)
+
 ## [0.28.6](https://github.com/qaldak/cardkeeper/compare/v0.28.5...v0.28.6) (2026-12-10)
 
 ### Maintenance
