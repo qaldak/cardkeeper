@@ -73,8 +73,51 @@ jobs:
         with:
           context: ./app
           push: false
+          load: true
+          tags: cardkeeper:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      # Starts the image as it runs in production (user `node`, migrations at start) against an empty database, then a
+      # second time against the migrated one, and checks that the card image directory is writable.
+      - name: Start image and run the migrations
+        run: |
+          set -eu
+          docker network create ck
+          docker run -d --name db --network ck \
+            -e POSTGRES_USER=cardkeeper -e POSTGRES_PASSWORD=cardkeeper -e POSTGRES_DB=cardkeeper \
+            postgres:16-alpine
+          for i in $(seq 1 30); do docker exec db pg_isready -h 127.0.0.1 -U cardkeeper > /dev/null 2>&1 && break; sleep 2; done
+
+          start_app() {
+            docker run -d --name app --network ck \
+              -e DATABASE_URL=postgresql://cardkeeper:cardkeeper@db:5432/cardkeeper \
+              -e SESSION_SECRET=ci-session-secret-with-at-least-32-characters \
+              -e USERS=ci \
+              -e PRICE_REFRESH_AFTER=off \
+              cardkeeper:ci
+            for i in $(seq 1 45); do
+              if docker exec app wget -q -O /dev/null http://127.0.0.1:3000/api/health 2> /dev/null; then return 0; fi
+              if [ "$(docker inspect -f '{{.State.Running}}' app)" != "true" ]; then break; fi
+              sleep 2
+            done
+            docker logs app
+            echo "::error::The app did not answer on /api/health"
+            return 1
+          }
+
+          start_app
+          docker logs app 2>&1 | grep -q "All migrations have been successfully applied"
+          test "$(docker exec app id -un)" = "node"
+          docker exec app sh -c 'touch /data/card-images/.ci-write-test && rm /data/card-images/.ci-write-test'
+
+          # Second start against the migrated database.
+          docker rm -f app > /dev/null
+          start_app
+          docker logs app 2>&1 | grep -q "No pending migrations to apply"
+
+          echo "Applied migrations: $(docker exec db psql -U cardkeeper -d cardkeeper -tAc 'select count(*) from _prisma_migrations')"
+          echo "Image size: $(docker image inspect cardkeeper:ci -f '{{.Size}}' | awk '{printf "%.0f MB", $1 / 1000000}')"
 
   compose:
     name: Compose file validation

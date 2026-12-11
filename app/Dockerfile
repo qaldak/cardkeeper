@@ -59,12 +59,15 @@ ENV NODE_ENV=production \
 
 # Migration tooling: only the Prisma CLI in its own directory, the app itself is a self-contained
 # Nitro bundle. The CLI version is read from package.json so it always matches @prisma/client.
+# The npm cache of the install (about 300 MB) is removed in the same step, so it never reaches a layer.
+# The directory stays owned by root and read-only for `node`: `prisma migrate deploy` only reads it
+# (it writes to ~/.cache and ~/.config of `node`), and a `chown -R` would copy it into another layer.
 WORKDIR /opt/migrate
 COPY package.json /tmp/app-package.json
 RUN npm init -y > /dev/null \
     && npm install --omit=dev --no-audit --no-fund \
         "prisma@$(node -p "require('/tmp/app-package.json').devDependencies.prisma")" \
-    && rm /tmp/app-package.json
+    && rm -rf /tmp/app-package.json /root/.npm
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 
@@ -73,7 +76,7 @@ COPY --from=build /app/.output ./.output
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
     && mkdir -p /data/card-images \
-    && chown -R node:node /data /opt/migrate
+    && chown -R node:node /data
 
 # Shown in the start banner: only the release workflow builds with BUILD_KIND=release, any other build is a local one.
 ARG BUILD_KIND=local
