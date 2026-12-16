@@ -22,7 +22,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@iconify-json/lucide": "^1.2.163",
     "@internationalized/date": "^3.12.4",
     "@nuxt/ui": "^4.13.1",
