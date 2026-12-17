@@ -1,3 +1,9 @@
+## [0.28.9](https://github.com/qaldak/cardkeeper/compare/v0.28.8...v0.28.9) (2026-12-17)
+
+### Maintenance
+
+* npm: Bump @fontsource/ibm-plex-sans from 5.3.0 to 5.3.1 in /app ([3d9d980](https://github.com/qaldak/cardkeeper/commit/3d9d980f817aac0dd389c7e478e07a7eaa286d66))
+
 ## [0.28.8](https://github.com/qaldak/cardkeeper/compare/v0.28.7...v0.28.8) (2026-12-16)
 
 ### Maintenance
