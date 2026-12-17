@@ -58,6 +58,10 @@ jobs:
       - name: Unit and integration tests
         run: npm test
 
+      - name: Harness phase gate tests
+        working-directory: .
+        run: node --test 'harness/**/*.test.mjs'
+
   docker:
     name: Docker image build
     runs-on: ubuntu-latest

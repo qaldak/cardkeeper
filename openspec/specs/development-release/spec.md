@@ -1,7 +1,7 @@
 # Development and Release Specification
 
 ## Purpose
-Development and publishing: local development in containers, tests, CI, automatic releases, dependency updates, license and working agreements of the user. Decisions: [ADR 0015](../../../docs/adr/0015-semantic-release-and-versions.md), [ADR 0016](../../../docs/adr/0016-multi-arch-image-native-build.md), [ADR 0017](../../../docs/adr/0017-license-polyform-noncommercial.md), [ADR 0018](../../../docs/adr/0018-main-branch-protection.md), [ADR 0024](../../../docs/adr/0024-english-for-code-and-docs.md).
+Development and publishing: local development in containers, tests, CI, automatic releases, dependency updates, license and working agreements of the user. Decisions: [ADR 0015](../../../docs/adr/0015-semantic-release-and-versions.md), [ADR 0016](../../../docs/adr/0016-multi-arch-image-native-build.md), [ADR 0017](../../../docs/adr/0017-license-polyform-noncommercial.md), [ADR 0018](../../../docs/adr/0018-main-branch-protection.md), [ADR 0024](../../../docs/adr/0024-english-for-code-and-docs.md), [ADR 0028](../../../docs/adr/0028-delivery-harness.md).
 
 ## Requirements
 
@@ -117,3 +117,24 @@ Source: User instruction 2026-11-07 (`feature/` instead of `feat/`; fix/, build/
 - GIVEN a bug fix, a build change or a documentation change
 - WHEN the branch is created
 - THEN it starts with `fix/`, `build/` or `docs/`
+
+### Requirement: Requirements challenged before implementation
+A new function SHALL go through the delivery harness: the requirement is checked against specs, ADRs and code, open questions are answered, decisions and revised earlier decisions are documented and the tests are planned; the implementation SHALL start only after the user's approval.
+Source: User instruction 2026-12-17; ADR 0028; harness/ | Origin: user requirement
+
+#### Scenario: Contradiction with an existing requirement
+- GIVEN a new requirement that contradicts an existing requirement
+- WHEN it is challenged
+- THEN the user is asked whether to keep or revise the existing one
+- AND the decision is documented, a revised requirement as MODIFIED or REMOVED
+
+#### Scenario: Conflict with an ADR
+- GIVEN a new requirement that conflicts with an ADR
+- WHEN the user decides to revise the ADR
+- THEN a new ADR supersedes it and the old one is marked as superseded
+
+#### Scenario: No code before the approval
+- GIVEN a change whose test plan the user has not yet approved
+- WHEN code outside the specs and ADRs is to be changed on its branch
+- THEN the change is refused
+

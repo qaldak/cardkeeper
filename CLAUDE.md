@@ -17,7 +17,7 @@ Cardkeeper: self-hosted collection for Yu-Gi-Oh! and Pokémon cards. Overview an
 
 ## Larger new requirements
 
-For a real new function (e.g. a further export format) use the OpenSpec flow: `/opsx:propose <name>` → go through the draft with the user → `/opsx:apply` → `/opsx:archive`. For everything small, change directly and adjust the spec (see above).
+For a real new function (e.g. a further export format) use the delivery harness: `/harness:deliver <requirement>` (plugin in `harness/`, [ADR 0028](docs/adr/0028-delivery-harness.md)). It challenges the requirement against the specs, ADRs and code, asks the open questions, documents decisions and revised earlier decisions, works out the test plan and starts the implementation only after the user's approval; it uses the OpenSpec flow (`/opsx:propose`, `/opsx:apply`, `/opsx:archive`) for the artifacts. For everything small, change directly and adjust the spec (see above).
 
 ## Conventions
 
