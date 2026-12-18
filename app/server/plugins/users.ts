@@ -1,5 +1,5 @@
-// Creates the users of the USERS list that do not exist yet. The configuration is read first, outside the try block,
-// so that a missing SESSION_SECRET stops the start with a clear message instead of failing every request later.
+// Creates the users of the USERS list that do not exist yet. The configuration has already been checked by the plugin
+// 00.config.ts; a failure of the database here is only logged, so the app still starts and answers 503 until it is back.
 export default defineNitroPlugin(async () => {
   const services = useServices()
   try {

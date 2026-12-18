@@ -6,7 +6,8 @@ Supported games: **Yu-Gi-Oh!** (card data and prices from [YGOPRODeck](https://y
 **Pokémon** (card data and prices from [TCGdex](https://tcgdex.dev), free and without an API key).
 Further games plug in through a small adapter interface without touching the core schema or the UI.
 
-Everything runs in containers: there is nothing to install on the host except Docker.
+Everything runs in containers: there is nothing to install on the host except Docker (only the chaos tests of the
+development, `make chaos`, need Node 24 on the developer machine as well).
 
 ## Features
 
@@ -65,7 +66,7 @@ All settings are environment variables in `.env`:
 | `DISPLAY_CURRENCY` | – (not set: prices as received) | Currency the prices are shown in as well, e.g. `CHF` |
 | `MAX_UPLOAD_MB` | `5` | Maximum size of a manually uploaded image |
 | `SESSION_SECRET` | – (required) | At least 32 random characters (`openssl rand -hex 32`) that seal the login cookies; the app refuses to start with less. Changing it logs everybody out |
-| `USERS` | – (required) | Comma separated user names, e.g. `anna,max`; missing users are created at startup (see [Users and passwords](#users-and-passwords)) |
+| `USERS` | – (required) | Comma separated user names, e.g. `anna,max`; missing users are created at startup (see [Users and passwords](#users-and-passwords)). A value that names nobody (e.g. `,`) stops the start |
 | `PRICE_REFRESH_AFTER` | `1w` | Age after which the prices of a card are reloaded; `off` switches the reload off (see [Scheduled price reload](#scheduled-price-reload)) |
 | `PRICE_REFRESH_BATCH_SIZE` | `300` | Cards reloaded in one tranche; a larger tranche only takes longer, keep it below about 1000 Pokémon cards |
 | `PRICE_REFRESH_BATCH_EVERY` | `1d` | Least time between two tranches (at least `1h`) |
@@ -75,8 +76,23 @@ All settings are environment variables in `.env`:
 
 Further variables are read by the app but not passed on by `docker-compose.yml`, so they have no effect in `.env`: `IMAGE_DIR`
 (fixed to `/data/card-images` in the image), the base URLs `YGOPRODECK_API_URL`, `TCGDEX_API_URL` and `EXCHANGE_RATE_API_URL`
-(they replace the API addresses; the development overlay passes on `YGOPRODECK_API_URL`) and `SKIP_MIGRATIONS=1` (skips the migrations at start).
+(they replace the API addresses and must be `http(s)` URLs; the development overlay passes on `YGOPRODECK_API_URL`) and
+`SKIP_MIGRATIONS=1` (skips the migrations at start).
 `BUILD_KIND` is a build argument that only the release workflow sets; it decides what the start banner says.
+
+**When something is wrong at the start:** the app checks the configuration first and stops with a message in the log
+(`docker compose logs app`) when a value is invalid; a wrong database password makes the migrations fail. Docker then
+starts the container again and again (`restart: unless-stopped`) until the value is fixed. With `SKIP_MIGRATIONS=1` a wrong
+database password is only noticed by the requests, which fail. A missing required value is already refused by
+`docker compose` before anything starts.
+
+**When the database goes away while the app runs:** the pages show "The database cannot be reached at the moment" (an API
+answer 503 `database_unavailable`, also from `/api/health`) instead of signing anybody out; opening a database connection
+(or waiting for a free one) gives up after 5 seconds, a query after 30 seconds. When the database is back, the app works again
+within half a minute without a restart. When the app process crashes (or is killed by the kernel for lack of memory),
+Docker starts it again; `docker stop`, `docker kill` and an `unhealthy` status do not lead to a restart. If the app is
+started while the database is down, it stops after the failed migrations and is started again by Docker until the
+database is back.
 
 The database role is created by [`db/init/10-create-app-role.sh`](db/init/10-create-app-role.sh) when the data directory is
 initialized for the first time. Changing the passwords later does not alter an existing database.
@@ -181,6 +197,7 @@ The `make` targets are thin wrappers around `docker compose -f docker-compose.ym
 | `make dev` | Dev server with hot reload on <http://localhost:3000> (applies migrations first) |
 | `make test` | Lint, type check, unit and integration tests in a container, against a separate `cardkeeper_test` database |
 | `make lint` / `make typecheck` | ESLint / TypeScript check only |
+| `make chaos` | Chaos tests against a stack of its own (needs Docker **and Node 24** on the host, see below) |
 | `make migration name=add_x` | Create a new Prisma migration after editing `app/prisma/schema.prisma` |
 | `make shell` | Shell inside the dev container |
 
@@ -194,6 +211,16 @@ against a real PostgreSQL with a fake card API. They need `TEST_DATABASE_URL`, t
 `DATABASE_URL`. `npm run test:coverage` (in `app/`) writes a coverage report to `app/coverage/`. The GitHub workflow
 [`tests.yml`](.github/workflows/tests.yml) runs lint, type check, all tests, a Docker build check and a Compose
 validation on every pull request, and as the first stage of every release.
+
+**Chaos tests:** `make chaos` builds the image of the checkout and starts it as a stack of its own (project and containers
+`cardkeeper-chaos`, port 3999, image `cardkeeper-chaos:local`, settings from [`chaos/chaos.env`](chaos/chaos.env), never your `.env`), then
+stops, pauses and restarts the database, kills the app process, and starts the image with broken settings, and checks
+the answers and the automatic restart. It removes the stack, its volumes and its image at the end (`CHAOS_KEEP_STACK=1`
+keeps them). It is the only target that runs on the host: it needs Node 24 next to Docker and installs only the few
+packages of `chaos/`. It is meant for the developer machine, not for the production host. The workflow
+[`chaos.yml`](.github/workflows/chaos.yml) runs it on amd64 and arm64 when a pull request is opened, reopened or ready
+for review, when the label `chaos` is added, and by hand; it is not a required check. Network loss towards the card
+databases, the exchange-rate service and the image hosts is tested with the fakes of the unit and integration tests.
 
 ## Releases
 

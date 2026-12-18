@@ -1,3 +1,4 @@
+import { reachFake, type NetworkMode } from './network'
 import { PNG_BYTES } from './png'
 
 export interface FakeYgoCard {
@@ -134,6 +135,8 @@ export interface FakeYgoServer {
   /** Answers every card request with HTTP 429, like the API above its rate limit. */
   rateLimited: boolean
   failImages: boolean
+  /** `offline` refuses every request (card API and image host), `hang` never answers it (see helpers/network.ts). */
+  network: NetworkMode
   /**
    * Simulates an API that answers a German request for an untranslated card with the English card
    * instead of "not found".
@@ -148,6 +151,7 @@ export function createFakeYgoServer(initial: FakeYgoCard[]): FakeYgoServer {
   const server: FakeYgoServer = {
     cards,
     failImages: false,
+    network: 'online',
     germanFallsBackToEnglish: false,
     requestedLanguages: [],
     requestedImages: [],
@@ -155,7 +159,8 @@ export function createFakeYgoServer(initial: FakeYgoCard[]): FakeYgoServer {
     requestedIds: [],
     rateLimited: false,
     apiCalls: () => calls,
-    fetchFn: (async (input: URL | RequestInfo) => {
+    fetchFn: (async (input: URL | RequestInfo, init?: RequestInit) => {
+      await reachFake(server.network, init)
       const url = new URL(input instanceof Request ? input.url : String(input))
       if (url.hostname === 'images.ygoprodeck.com') {
         server.requestedImages.push(url.pathname)

@@ -13,6 +13,7 @@ const STATUS_TEXT: Record<number, string> = {
   413: 'Payload Too Large',
   429: 'Too Many Requests',
   502: 'Bad Gateway',
+  503: 'Service Unavailable',
 }
 
 /** The error an API response carries: a stable `data.code` and a safe message. */

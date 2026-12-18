@@ -6,6 +6,7 @@ import { getGameConfig } from '#shared/utils/game-config'
 import { formatAttributeValue, getAttributeFields } from '#shared/utils/game-fields'
 import { preferredLanguage } from '#shared/utils/languages'
 import { hasCardNavigation, navApiQuery, overviewQueryOf } from '#shared/utils/overview-query'
+import { pageError } from '#shared/utils/session'
 import { CARD_STATUSES, statusNeedsDate, statusNeedsPerson, type CardStatusValue } from '#shared/utils/status'
 import { YGO_ATTRIBUTES, YGO_CARD_TYPES, YGO_RACES } from '#shared/utils/ygo-values'
 
@@ -22,7 +23,8 @@ definePageMeta({ key: route => String(route.params.id) })
 const id = Number(route.params.id)
 const { data: card, error } = await useFetch<CardDetailDto>(`/api/cards/${id}`)
 if (error.value || !card.value) {
-  throw createError({ statusCode: error.value?.statusCode ?? 404, fatal: true })
+  // The code goes along, so the error page shows its text (e.g. a database outage, D-10).
+  throw createError({ ...(error.value ? pageError(error.value) : { statusCode: 404 }), fatal: true })
 }
 const { data: users } = await useFetch<UserDto[]>('/api/users')
 

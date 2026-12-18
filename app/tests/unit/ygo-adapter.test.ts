@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HttpError } from '../../server/lib/errors'
 import { createRegistry } from '../../server/tcg/registry'
 import { createYgoAdapter } from '../../server/tcg/ygo/adapter'
+import { shortTimeouts } from '../helpers/network'
+import { createFakeYgoServer, DARK_MAGICIAN } from '../helpers/ygo-fake'
 
 const fixture = JSON.parse(readFileSync(new URL('../fixtures/ygo-dark-magician.json', import.meta.url), 'utf8')) as { data: unknown[] }
 
@@ -492,5 +494,30 @@ describe('adapter registry', () => {
   it('rejects unknown games', () => {
     expect(registry.get('pokemon')).toBeUndefined()
     expect(() => registry.require('pokemon')).toThrow(/Unknown game/)
+  })
+})
+
+// Network loss towards YGOPRODeck (decision D-14 of add-chaos-tests): a refused connection and a server that never
+// answers both end as 502 `upstream_unreachable`, the latter after the timeout of 10 seconds.
+describe('YGO adapter: network loss', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const adapterFor = (network: 'offline' | 'hang') => {
+    const fake = createFakeYgoServer([DARK_MAGICIAN])
+    fake.network = network
+    return createYgoAdapter({ baseUrl: 'https://ygo.test/api/v7/', fetchFn: fake.fetchFn })
+  }
+
+  it('reports a refused connection as unreachable', async () => {
+    await expect(adapterFor('offline').searchCards('Dark Magician')).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+    await expect(adapterFor('offline').fetchCardById(String(DARK_MAGICIAN.id))).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+  })
+
+  it('gives up on a server that does not answer after 10 seconds', async () => {
+    const timeouts = shortTimeouts()
+    await expect(adapterFor('hang').fetchCardById(String(DARK_MAGICIAN.id))).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+    expect(timeouts).toEqual([10_000])
   })
 })
