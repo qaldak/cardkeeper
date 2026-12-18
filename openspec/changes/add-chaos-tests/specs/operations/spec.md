@@ -48,8 +48,8 @@ Source: Code app/server/lib/config.ts, duration.ts; test config.test.ts; User in
 ## ADDED Requirements
 
 ### Requirement: Behaviour on a database outage
-The system SHALL answer an API request that needs the database with 503 `database_unavailable` while it is stopped, paused, restarting or has no free connection, and work again within 30 s after it is healthy without restarting the app; a wrong password at runtime stays 500.
-Source: User instruction 2026-12-17 ("DB im Betrieb wegfällt"); decisions D-02, D-06, D-09, D-15, D-21, D-22, D-26 of add-chaos-tests | Origin: user requirement
+The system SHALL answer an API request that needs the database with 503 `database_unavailable` while it is stopped, paused or has no free connection, fail only with that answer while it restarts, and work again within 30 s after it is healthy without restarting the app; a wrong password at runtime stays 500.
+Source: User instruction 2026-12-17 ("DB im Betrieb wegfällt"), 2026-12-18 (restart); decisions D-02, D-06, D-09, D-15, D-21, D-22, D-26 of add-chaos-tests | Origin: user requirement
 
 #### Scenario: Database stopped
 - GIVEN the app runs and the `db` container is stopped

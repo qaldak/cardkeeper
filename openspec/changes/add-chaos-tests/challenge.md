@@ -128,3 +128,10 @@ Decisions D-01 to D-26 confirmed by the user as complete and correct on 2026-12-
 - **Q (V-10, V-11):** Accept that the tests were not seen failing first; client-side navigation during an outage?
   **A:** V-10 accepted as documented; V-11: check by hand now, otherwise accepted as open.
 
+### Round 9 (2026-12-18, CI runs on PR #108)
+
+- **Q:** Run #3 failed in the chaos case "restarted" (no request failed during the 2.7 s restart, so the required 503 was never seen); runs #1 and #5 were green. Keep the test, or allow a restart to be bridged?
+  **A:** First "nichts machen. Der erneute Testlauf ist ja erfolgreich durch. Oder siehst du da ein Problem?"; after the explanation (the test fails by timing, not by the app) "2 ja": during a restart only 503 may fail, a bridged request with 200 is allowed. → D-15 amendment, operations requirement "Behaviour on a database outage"
+- **Q:** ADR 0018 names three required status checks, but GitHub has none (ruleset "Protect main" without status checks, checked through the API by the user).
+  **A:** "1a": the user enters the three checks of `tests.yml` as required in the ruleset; ADR 0018 stays. Out of scope of this change.
+

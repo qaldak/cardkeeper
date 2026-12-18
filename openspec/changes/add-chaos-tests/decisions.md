@@ -179,6 +179,7 @@ Every decision of this change, with its origin and what it affects. Significant 
 - **Origin:** user decision (2026-12-17, answer to F-11)
 - **Decision:** In each database outage case the chaos test also asserts that the app container was not restarted (`RestartCount` and `StartedAt` unchanged) and that it answers 503 during the outage instead of refusing the connection.
 - **Rejected alternatives:** checking only that health recovers within 30 seconds.
+- **Amendment (user decision 2026-12-18, after CI run #3 of PR #108):** for a database *restart* the test does not require a 503: a short restart can be bridged by a request that waits for its connection and then succeeds (run #3: no failed request in 2.7 s). Every failed answer during the restart must still be 503 `database_unavailable`. Stopped and paused keep the strict 503 check.
 - **Affects:**
   - Requirements: none beyond D-06
   - ADRs and earlier decisions: none

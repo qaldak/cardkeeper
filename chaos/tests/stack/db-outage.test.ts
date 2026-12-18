@@ -123,6 +123,8 @@ describe('database outage', () => {
     expect((await english.request('/api/cards')).status).toBe(200)
 
     // Ask for the card list again and again while the restart runs; every failed answer must be the outage answer (D-15).
+    // A restart can be so short that a request waits for its connection and then succeeds, so no failure is required
+    // (user decision 2026-12-18 after CI run #3 of PR #108).
     let restarting = true
     const restart = compose(['restart', DB_SERVICE]).finally(() => {
       restarting = false
@@ -136,8 +138,7 @@ describe('database outage', () => {
       await sleep(50)
     }
     await restart
-    expect(failures).toContain('503 database_unavailable')
-    expect(new Set(failures)).toEqual(new Set(['503 database_unavailable']))
+    expect(failures.filter(failure => failure !== '503 database_unavailable')).toEqual([])
 
     await expectRecovery(english)
     // The connections that the restart closed are replaced: the next requests succeed.

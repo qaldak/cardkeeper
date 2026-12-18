@@ -32,7 +32,7 @@ Tests first (details per scenario in `test-plan.md`); each test must fail for th
 ## 5. Chaos test level and CI
 
 - [x] 5.1 Add the target `chaos` to the `Makefile`; verify `make chaos` passes all chaos cases locally and leaves no container, volume or image of `cardkeeper-chaos`
-- [ ] 5.2 Add `.github/workflows/chaos.yml` (triggers, label condition, draft condition, matrix amd64/arm64, 15 min, logs on failure) and check that the arm64 runner is available for the repository; verify with `actionlint` or a manual run that the workflow is valid
+- [x] 5.2 Add `.github/workflows/chaos.yml` (triggers, label condition, draft condition, matrix amd64/arm64, 15 min, logs on failure) and check that the arm64 runner is available for the repository; verify with `actionlint` or a manual run that the workflow is valid (2026-12-18, PR #108: runs on amd64 and arm64, label rule and skipped runs as intended, not a required check; actionlint not installed)
 - [x] 5.3 Add the type check of `chaos/` to the required job in `tests.yml` and the `/chaos` entry to `.github/dependabot.yml`; verify `docker compose … config` and the YAML parse
 
 ## 6. Documentation
