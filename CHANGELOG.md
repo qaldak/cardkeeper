@@ -1,3 +1,28 @@
+## [0.29.5](https://github.com/qaldak/cardkeeper/compare/v0.29.4...v0.29.5) (2026-12-18)
+
+### Maintenance
+
+* npm: Bump cross-spawn from 7.0.6 to 7.1.2 in /app ([5462d0e](https://github.com/qaldak/cardkeeper/commit/5462d0e9907bd6b6752eac3de68055dbad70ff83))
+* npm: Bump fast-uri from 3.1.8 to 3.1.9 in /app ([96e1fed](https://github.com/qaldak/cardkeeper/commit/96e1fedb9fa9bb442eb71e07de5c3195615824d0))
+* npm: Bump node-forge from 1.4.3 to 1.4.5 in /app ([622bb40](https://github.com/qaldak/cardkeeper/commit/622bb4064bdc19ac9741e97cba0d4bb9d4246249))
+* npm: Bump terser from 5.51.2 to 5.51.4 in /app ([8e22d23](https://github.com/qaldak/cardkeeper/commit/8e22d238ec8ce4e04c17cce943829a8a4b104450))
+
+### Build
+
+* release-tooling: Bump @semantic-release/commit-analyzer ([d4f736a](https://github.com/qaldak/cardkeeper/commit/d4f736a129cdad67bc81c51238e70edf3c2af05b))
+* release-tooling: Bump @semantic-release/npm from 13.2.0 to 14.0.0 ([eaf2fb1](https://github.com/qaldak/cardkeeper/commit/eaf2fb11a597f49273cdb66f0b609fbf4cad3691))
+* release-tooling: Bump cross-spawn from 7.0.6 to 7.1.2 ([b46ec87](https://github.com/qaldak/cardkeeper/commit/b46ec8707f47d28989740648531d5fef108f5063))
+* release-tooling: Bump undici ([256f476](https://github.com/qaldak/cardkeeper/commit/256f476c8dc9a01ac8fd93ab823465c95a839e26))
+
+### CI
+
+* skip chaos runs for Dependabot tooling updates ([d3b55d7](https://github.com/qaldak/cardkeeper/commit/d3b55d765bc12086c977e116895c606bff8af6e1))
+
+### Documentation
+
+* record manual chaos check M-2 and close task 4.2 ([a9dd1e6](https://github.com/qaldak/cardkeeper/commit/a9dd1e64874b3445eb531c8ee5a472386eaab50e))
+* record manual chaos checks M-1, M-3 and M-4 ([706cf07](https://github.com/qaldak/cardkeeper/commit/706cf07853d4c82ef64839f477dd072cfe4dbb5e))
+
 ## [0.29.4](https://github.com/qaldak/cardkeeper/compare/v0.29.3...v0.29.4) (2026-12-18)
 
 ### Maintenance
