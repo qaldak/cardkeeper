@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "cardkeeper": {
+      "source": {
+        "source": "github",
+        "repo": "qaldak/cardkeeper"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "harness@cardkeeper": true
+  }
+}

@@ -272,6 +272,7 @@ The Nuxt app is in `app/` (default layout, so the pages are in `app/app/`); `doc
 | [`docs/development.md`](docs/development.md) | Trying out a branch next to the real installation |
 | [`docs/KONZEPT.md`](docs/KONZEPT.md) | The original concept (historical, German) |
 | [`CLAUDE.md`](CLAUDE.md) | Working rules for Claude Code (keep spec and code in step) |
+| [`harness/`](harness/README.md) | Claude Code plugin for new functions: `/harness:deliver` challenges the requirement, documents decisions and the test plan, and implements only after approval |
 
 ### Adding a game
 

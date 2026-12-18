@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "cardkeeper",
+  "description": "Claude Code plugins of the Cardkeeper repository.",
+  "owner": {
+    "name": "qaldak"
+  },
+  "plugins": [
+    {
+      "name": "harness",
+      "source": "./harness",
+      "description": "Delivery harness: challenge a requirement, document decisions and tests, then implement and verify."
+    }
+  ]
+}
