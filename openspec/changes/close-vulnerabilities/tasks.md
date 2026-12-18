@@ -19,7 +19,7 @@ Tests first: the scenarios are checked by CI jobs, by a check step in the Docker
 
 - [x] 3.1 `app/`: `npm audit fix` without `--force`, then range overrides for what remains (`effect`, `tar`, `minimatch` under `readdir-glob`); drop an override that breaks a check (D-02)
 - [x] 3.2 `app/migrate/`: override for `effect`; root: `npm audit fix` without `--force` (`semver`) (D-02)
-- [ ] 3.3 Write `docs/known-vulnerabilities.md` with the rule and one row per override and accepted finding, including the OS packages of the image scan (D-20, D-21)
+- [x] 3.3 Write `docs/known-vulnerabilities.md` with the rule and one row per override and accepted finding, including the OS packages of the image scan (D-20, D-21)
 
 ## 4. Install scripts
 
@@ -51,8 +51,8 @@ Tests first: the scenarios are checked by CI jobs, by a check step in the Docker
 ## 7. Checks
 
 - [x] 7.1 Run `make lint`, `make typecheck`, `make test`, and `openspec validate close-vulnerabilities --strict` plus `openspec validate --specs --strict`
-- [ ] 7.2 Push the branch, run the required CI, the chaos run and the dry run workflow; do the manual checks; record the results in `test-plan.md`
-- [ ] 7.3 Remove `.github/workflows/release-dry-run.yml` in the last commit before the merge (D-22)
+- [x] 7.2 Push the branch, run the required CI, the chaos run and the dry run workflow; do the manual checks; record the results in `test-plan.md`
+- [x] 7.3 Remove `.github/workflows/release-dry-run.yml` in the last commit before the merge (D-22)
 
 ## Workflow follow-up
 

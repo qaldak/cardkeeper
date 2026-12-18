@@ -2,7 +2,7 @@
 # The phase gate hook reads the flat "key: value" lines below; keep them on one line each.
 change: close-vulnerabilities
 branch: fix/close-vulnerabilities
-phase: implement
+phase: verify
 requested: 2026-12-18
 challenge_rounds: 2
 approved: 2026-12-18
