@@ -1,3 +1,9 @@
+## [0.29.4](https://github.com/qaldak/cardkeeper/compare/v0.29.3...v0.29.4) (2026-12-18)
+
+### Maintenance
+
+* npm: Bump @nuxt/ui from 4.13.1 to 4.13.2 in /app ([82d3341](https://github.com/qaldak/cardkeeper/commit/82d33411d1fdf31994debd0a543fe1da42c97920))
+
 ## [0.29.3](https://github.com/qaldak/cardkeeper/compare/v0.29.2...v0.29.3) (2026-12-18)
 
 ### Maintenance
