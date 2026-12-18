@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-18
-- **Origin:** User requirement (User instruction 2026-12-18, verbatim: "Vulnerabilities im Repo sollen möglichst geschlossen und behoben werden. Das Repo soll so sicher wie möglich und schädliche oder unsichere Software vermieden werden."). The choices below are user decisions D-01 to D-31 of the change `close-vulnerabilities`, recorded in `openspec/changes/close-vulnerabilities/decisions.md`; D-09, D-14 and D-15 are derived.
+- **Origin:** User requirement (User instruction 2026-12-18: close and fix the vulnerabilities in the repository as far as possible, make the repository as secure as possible, and avoid malicious or insecure software; the verbatim German text is in `openspec/changes/close-vulnerabilities/challenge.md`). The choices below are user decisions D-01 to D-31 of the change `close-vulnerabilities`, recorded in `openspec/changes/close-vulnerabilities/decisions.md`; D-09, D-14 and D-15 are derived.
 - **Specs:** [`security`](../../openspec/specs/security/spec.md), [`development-release`](../../openspec/specs/development-release/spec.md)
 - **Extends:** [ADR 0015](0015-semantic-release-and-versions.md) (Dockerfile updates now release a patch) and [ADR 0030](0030-chaos-runs-for-dependabot-updates.md) (prefix `chore: docker:`, Prisma CLI of the image from `app/migrate/`). Both stay accepted.
 
@@ -39,7 +39,7 @@ On 2026-10-21 the user decided that the review point "scans" is not implemented 
   - Both `FROM` lines name `node:24-alpine` by tag and the same multi-arch index digest.
   - Dockerfile updates carry `chore: docker:` and release a patch, weekly and without cooldown.
   - `postgres` in Compose stays on its tag (Watchtower).
-- **Install scripts (D-10, D-24):** a `.npmrc` with `ignore-scripts=true` in `app/`, the root and `chaos/`. CI calls `prisma generate` and `nuxt prepare` explicitly.
+- **Install scripts (D-10, D-24):** a `.npmrc` with `ignore-scripts=true` in `app/`, `app/migrate/` (host installs only, verifier V-6), the root and `chaos/`. CI calls `prisma generate` and `nuxt prepare` explicitly.
 - **Cooldown (D-25, D-15):** npm and GitHub Actions version updates wait 3 days. GitHub documents that security updates are not delayed; they are relied on only where they are enabled in GitHub.
 - **Actions (D-08, D-29):** every action and reusable workflow from another repository is referenced by its full commit SHA with the version as a comment, kept current by Dependabot. Local `./` references stay paths.
 - **Release token (D-07, D-23):**
@@ -70,7 +70,7 @@ On 2026-10-21 the user decided that the review point "scans" is not implemented 
 ## Sources
 
 - User instruction 2026-12-18 (requirement and answers, `openspec/changes/close-vulnerabilities/challenge.md`)
-- `openspec/changes/close-vulnerabilities/decisions.md` (D-01 to D-25), `design.md`
+- `openspec/changes/close-vulnerabilities/decisions.md` (D-01 to D-31), `design.md`
 - `npm audit` of `app/`, the root and `chaos/` on 2026-12-18; GitHub's count on `git push` of 2026-12-18
 - GitHub docs, 2026-12-18: Dependabot options reference (`cooldown`), supported ecosystems (SHA pins, version comment); dependabot-core `docker/README.md` (digest pins)
 - `app/Dockerfile`, `app/package-lock.json`, `package-lock.json`, `.github/dependabot.yml`, `.github/workflows/*.yml`, git log of the Dependabot pull requests

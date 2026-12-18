@@ -191,7 +191,7 @@ Every decision of this change, with its origin and what it affects. Significant 
 - **Rejected alternatives:** amending ADR 0030 only and archiving the stale scenario into the main spec; editing the approved delta of limit-chaos on this branch.
 - **Affects:**
   - Requirements: `development-release` → Chaos runs for dependency updates: modified (after the archive)
-  - ADRs and earlier decisions: ADR 0030 extended (amendment note naming D-05, D-06); limit-chaos-runs-for-dependabot M-7: the `build: docker:` part is replaced by `chore: docker:`
+  - ADRs and earlier decisions: ADR 0030 extended (amendment note naming D-05, D-06); limit-chaos-runs-for-dependabot M-7: the `build: docker:` part is replaced by `chore: docker:`; the archived test plan stays unchanged, and the check lives in M-10 of this change (verifier V-5)
   - Tests: chaos.yml behaviour unchanged (a `chore: docker:` title is not on the skip list)
 
 ## D-17: The Docker build fails when the Prisma CLI and @prisma/client differ

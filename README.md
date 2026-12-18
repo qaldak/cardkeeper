@@ -262,7 +262,7 @@ Docker updates and security updates don't wait.
 Supply chain rules ([ADR 0031](docs/adr/0031-known-vulnerabilities-and-supply-chain.md)):
 
 - The Node base image is pinned by tag and digest in `app/Dockerfile`, and all actions are pinned by commit SHA.
-- Install scripts of npm packages are switched off by `.npmrc` in `app/`, the root and `chaos/`. After `npm ci` on a
+- Install scripts of npm packages are switched off by `.npmrc` in `app/`, `app/migrate/`, the root and `chaos/`. After `npm ci` on a
   host, run `npx prisma generate && npx nuxt prepare` in `app/` yourself. The only exception is the Prisma CLI of the
   image: it is installed from `app/migrate/` with its scripts, and its version must equal `@prisma/client`
   (when it doesn't, the image build stops).

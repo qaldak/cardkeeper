@@ -55,7 +55,7 @@ See `proposal.md` (Why) and `challenge.md` (Context read) for the audit state of
    - The docker entry of `dependabot.yml` gets `prefix: "chore: docker"`, no cooldown (D-19), and keeps its Node major ignore rule.
    - Compose keeps `build: compose`.
 5. **Install scripts (D-10, D-24).**
-   - `app/.npmrc`, `.npmrc` and `chaos/.npmrc` each contain `ignore-scripts=true`.
+   - `app/.npmrc`, `app/migrate/.npmrc`, `.npmrc` and `chaos/.npmrc` each contain `ignore-scripts=true`. `app/migrate/.npmrc` covers host installs there, since npm does not read `app/.npmrc` for that prefix; the image does not copy it (verifier V-6).
    - `tests.yml` runs `npx prisma generate && npx nuxt prepare` after `npm ci` in `app/`, before lint (eslint imports `./.nuxt/eslint.config.mjs`).
    - The chaos type check step and `make chaos` need nothing else: `chaos/` has no install script except the macOS-only `fsevents`.
    - The dev/test container is unchanged: it already ignores scripts.
@@ -65,7 +65,7 @@ See `proposal.md` (Why) and `challenge.md` (Context read) for the audit state of
    - A local reference starting with `./` (`./.github/workflows/tests.yml` in `release.yml`) stays a path (D-29).
    - The ADR 0030 skip rule matches the branch `dependabot/github_actions/` and stays valid.
 8. **Release job (D-07, D-23).**
-   - Both `actions/checkout` steps of `release.yml` (release and docker job) get `persist-credentials: false` (F-29). The token stays as the checkout `token:` only for fetching, and is given as `GITHUB_TOKEN` to the semantic-release step only. semantic-release builds its own authenticated push URL from that variable (to be proven by the dry run, D-22).
+   - Both `actions/checkout` steps of `release.yml` (release and docker job) get `persist-credentials: false` (F-29). The checkout fetches with the workflow token (no `token:`); the release token is given as `GITHUB_TOKEN` to the semantic-release step only (verifier V-1). semantic-release builds its own authenticated push URL from that variable (to be proven by the dry run, D-22).
    - `npm ci` in the root is covered by `.npmrc`.
    - The step "Bootstrap version tag" and its README paragraph are removed.
 9. **Dry run (D-22, D-30).** A temporary `.github/workflows/release-dry-run.yml` (`workflow_dispatch`, and a push to this branch, D-30) on this branch has two jobs:

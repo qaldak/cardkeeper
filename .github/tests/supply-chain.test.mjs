@@ -173,9 +173,7 @@ export function releaseProblems(text) {
     if (!/^\s+persist-credentials:\s*false\s*$/m.test(step.text)) problems.push(`checkout in job ${step.job} keeps the credentials`)
   }
   for (const step of steps.filter((s) => s.text.includes('RELEASE_TOKEN'))) {
-    const checkoutFetch = /uses:\s*actions\/checkout@/.test(step.text) && /persist-credentials:\s*false/.test(step.text)
-    const semanticRelease = /run:\s*npx semantic-release/.test(step.text)
-    if (!checkoutFetch && !semanticRelease) problems.push(`RELEASE_TOKEN in step: ${step.lines[0].trim()}`)
+    if (!/run:\s*npx semantic-release/.test(step.text)) problems.push(`RELEASE_TOKEN in step: ${step.lines[0].trim()}`)
   }
   if (/Bootstrap version tag/.test(text)) problems.push('the bootstrap tag step is still there')
   return problems
@@ -352,7 +350,7 @@ describe('the repository', () => {
     })
   }
 
-  for (const dir of ['app', '.', 'chaos']) {
+  for (const dir of ['app', 'app/migrate', '.', 'chaos']) {
     it(`switches install scripts off in ${dir}/.npmrc`, () => {
       const path = join(dir, '.npmrc')
       assert.deepEqual(npmrcProblems(existsSync(join(ROOT, path)) ? read(path) : undefined), [])

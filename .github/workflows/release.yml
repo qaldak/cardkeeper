@@ -35,9 +35,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # The token is used for the fetch only and is not kept in the git configuration, so no later step
-          # (for example an install script of the release tooling) can read it there (ADR 0031).
-          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          # The checkout fetches with the workflow token and does not keep it in the git configuration, so no later
+          # step (for example an install script of the release tooling) can read it there. The release token goes
+          # only to the semantic-release step (ADR 0031).
           persist-credentials: false
 
       - name: Set up Node.js
