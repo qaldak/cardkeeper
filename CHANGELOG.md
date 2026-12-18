@@ -1,3 +1,24 @@
+## [0.29.1](https://github.com/qaldak/cardkeeper/compare/v0.29.0...v0.29.1) (2026-12-18)
+
+### Maintenance
+
+* npm: Bump vue from 3.5.46 to 3.5.47 in /app ([d3fb9fd](https://github.com/qaldak/cardkeeper/commit/d3fb9fde8483fa067631ff781e4beddfdb5ad709))
+
+### Build
+
+* add the delivery harness plugin v0.1 ([d82c123](https://github.com/qaldak/cardkeeper/commit/d82c123370749a4aee50759b9b6235fe3d7242d5))
+* npm-dev: Bump eslint from 10.16.0 to 10.17.0 in /app ([d1d3bfe](https://github.com/qaldak/cardkeeper/commit/d1d3bfef2df569b5e79385448425e9c37ccae6ce))
+* release-tooling: Bump @semantic-release/changelog ([e89c269](https://github.com/qaldak/cardkeeper/commit/e89c26917317b6e8a4fb59e63f3e5c6f76a40935))
+* release-tooling: Bump @semantic-release/exec from 7.1.0 to 8.0.0 ([23aafe6](https://github.com/qaldak/cardkeeper/commit/23aafe6b31f84c469e695b1b88efc4d26bc04034))
+* release-tooling: Bump @semantic-release/git from 11.0.1 to 12.0.0 ([2a8f7ef](https://github.com/qaldak/cardkeeper/commit/2a8f7ef5c7d5508910d331f0a376694337a5fa44))
+* release-tooling: Bump @semantic-release/github ([5145841](https://github.com/qaldak/cardkeeper/commit/51458418341b0f1927ebba65ace916baf7e83a10))
+* release-tooling: Bump @semantic-release/release-notes-generator ([460c71d](https://github.com/qaldak/cardkeeper/commit/460c71d8c0a4d1d1e28f0f280a59f245494f5148))
+
+### Documentation
+
+* archive add-chaos-tests and merge its specs ([fa1cc3b](https://github.com/qaldak/cardkeeper/commit/fa1cc3baeed84640cc767aeba6a0bf2aecbd8c16))
+* renumber the delivery harness ADR to 0029 ([d899cd4](https://github.com/qaldak/cardkeeper/commit/d899cd43bb754c9217043f1d41fd68e70a0dc212)), references [#108](https://github.com/qaldak/cardkeeper/issues/108)
+
 ## [0.29.0](https://github.com/qaldak/cardkeeper/compare/v0.28.10...v0.29.0) (2026-12-18)
 
 ### Features
