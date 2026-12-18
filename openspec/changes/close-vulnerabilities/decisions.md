@@ -290,6 +290,66 @@ Every decision of this change, with its origin and what it affects. Significant 
   - ADRs and earlier decisions: none
   - Tests: every CI job, the chaos run and `make test`
 
+## D-25: Cooldown of 3 days for npm and GitHub Actions
+
+- **Status:** accepted
+- **Date:** 2026-12-18
+- **Origin:** user decision (2026-12-18, question in phase 3 on the number of days of D-10)
+- **Decision:** Every npm entry (`/app`, `/app/migrate`, `/`, `/chaos`) and the github-actions entry of `.github/dependabot.yml` get `cooldown: default-days: 3`. The docker and docker-compose entries get none (D-19). GitHub documents that the cooldown does not apply to security updates (checked 2026-12-18, `challenge.md` Phase 3).
+- **Rejected alternatives:** 7 days; 1 day.
+- **Affects:**
+  - Requirements: `development-release` → Dependency updates: modified (cooldown)
+  - ADRs and earlier decisions: none
+  - Tests: configuration; checked after the merge by the next Dependabot run
+
+## D-26: The configuration rules are checked by a node:test file in the required job
+
+- **Status:** accepted
+- **Date:** 2026-12-18
+- **Origin:** user decision (2026-12-18, answer to F-27 in phase 4)
+- **Decision:** A new `.github/tests/supply-chain.test.mjs` (Node's built-in `node:test`, no new dependency, line-based reading of the files) checks the rules of this change that live in configuration: SHA pins with version comment (D-08, D-29), `.npmrc` with `ignore-scripts=true` in `app/`, the root and `chaos/` (D-24), the explicit generation steps in `tests.yml` (D-24), the same index digest in both `FROM` lines and no `apk upgrade` (D-06, D-14, D-20), `postgres` without a digest (D-06), the Dependabot entries, prefixes and cooldown (D-05, D-06, D-19, D-25), `persist-credentials: false` and the token only on the semantic-release step (D-07), no bootstrap step (D-23), and a row in `docs/known-vulnerabilities.md` for every `overrides` entry (D-21). It runs in the job "Lint, type check and tests" of `tests.yml` together with the phase gate tests. It is a consistency check of the repository, not a vulnerability scan (D-03 kept), and adds no required check (ADR 0018 kept).
+- **Rejected alternatives:** a one-off desk check before the merge only.
+- **Affects:**
+  - Requirements: none (test of the new requirements)
+  - ADRs and earlier decisions: D-03 kept; ADR 0018 kept
+  - Tests: new file `.github/tests/supply-chain.test.mjs`; `tests.yml` runs it
+
+## D-27: The Prisma version check is a script with a unit test
+
+- **Status:** accepted
+- **Date:** 2026-12-18
+- **Origin:** user decision (2026-12-18, answer to F-27 in phase 4); refines D-17
+- **Decision:** The check of D-17 is the script `app/migrate/check-version.mjs <lockfile> <package.json>`. It exits non-zero with both versions in the message when `prisma` of the lockfile differs from `@prisma/client` of the package file, or when one of them is missing. The runtime stage of `app/Dockerfile` runs it before `npm ci`. `.github/tests/prisma-version.test.mjs` tests it with fixture files; one real build with a changed version proves the wiring.
+- **Rejected alternatives:** an inline `node -e` in the Dockerfile, proven by a manual build only.
+- **Affects:**
+  - Requirements: `development-release` → Migration tooling from its own lockfile (unchanged; how it is checked)
+  - ADRs and earlier decisions: D-17 refined
+  - Tests: `.github/tests/prisma-version.test.mjs`; manual check of the build
+
+## D-28: The manual image scan uses Grype without the Docker socket
+
+- **Status:** accepted
+- **Date:** 2026-12-18
+- **Origin:** user decision (2026-12-18, answer to F-28 in phase 4); refines D-04
+- **Decision:** The one image scan of D-04 runs the official `anchore/grype` container, pinned by digest, on an archive of `cardkeeper:ci` made with `docker save` and mounted read-only; the Docker socket is not given to the scanner. Threshold: high and critical. The digest used and the result go into `test-plan.md`.
+- **Rejected alternatives:** Trivy in the same way; Docker Scout (needs a Docker Hub login).
+- **Affects:**
+  - Requirements: none
+  - ADRs and earlier decisions: D-04 refined
+  - Tests: manual check in `test-plan.md`
+
+## D-29: Local reusable workflows are exempt from the SHA pin
+
+- **Status:** accepted
+- **Date:** 2026-12-18
+- **Origin:** user decision (2026-12-18, answer to F-26 in phase 4); refines D-08
+- **Decision:** The SHA pin of D-08 applies to every action and reusable workflow from another repository. A local reference starting with `./` (today `uses: ./.github/workflows/tests.yml` in `release.yml`) comes from the same commit and has no SHA.
+- **Rejected alternatives:** no exemption, with the test workflow inlined into `release.yml`.
+- **Affects:**
+  - Requirements: `development-release` → Actions pinned by commit: wording and scenario
+  - ADRs and earlier decisions: D-08 refined
+  - Tests: `.github/tests/supply-chain.test.mjs` skips `./` references
+
 ## Revised earlier decisions
 
 | Earlier requirement or decision | Revised by | Reason | How it is documented |

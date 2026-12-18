@@ -50,6 +50,10 @@ English rendering (for reference only; the German text above is the source): vul
 | F-23 | option | non-blocking | With `persist-credentials: false` the bootstrap step's `git push origin v0.0.0` has no credentials; tags up to v0.29.5 exist, so the step never runs again | release.yml (Bootstrap version tag); README §Releases (bootstrap paragraph); decisions.md D-07 | resolved → D-23 |
 | F-24 | option | non-blocking | A `.npmrc` with `ignore-scripts=true` per directory would be one lasting place for D-10 (also for host installs) instead of flags on four command lines; the dev/test image already runs lint, type check and tests after `npm ci --ignore-scripts`; CI needs `nuxt prepare` before lint (eslint imports `./.nuxt/eslint.config.mjs`); `vue-demi` also has an install script | app/Dockerfile:40; docker-compose.dev.yml (test command); app/eslint.config.mjs:2; Makefile; tests.yml; release.yml | resolved → D-24 |
 | F-25 | risk | non-blocking | Under D-06 every new digest of `node:24-alpine` becomes a patch release (inferred: close to weekly), each with a chaos run and a Watchtower pull on the Pi; the cooldown of D-10 would delay patched base images, Docker has no security updates | .github/dependabot.yml (docker, weekly); decisions.md D-06, D-10 | resolved → D-19 |
+| F-26 | gap | non-blocking | `release.yml` calls the local reusable workflow `./.github/workflows/tests.yml`; a local path has no commit SHA, so the scenario "Workflow files" (each `uses:` names a 40-character SHA) cannot hold as written | .github/workflows/release.yml:16; delta spec `development-release` → Actions pinned by commit | resolved → D-29 |
+| F-27 | test | non-blocking | The project has no test level for repository configuration (workflows, Dependabot, Dockerfile, `.npmrc`); the last change checked such rules by hand. The only `node:test` files are the phase gate tests, run in the required job. The D-17 check as an inline `node -e` can only be proven by a Docker build | .github/workflows/tests.yml (step "Harness phase gate tests"); `openspec/changes/archive/2026-12-18-limit-chaos-runs-for-dependabot/test-plan.md`; design.md Decision 3 | resolved → D-26, D-27 |
+| F-28 | test | non-blocking | D-04 leaves the image scanner to the test plan; a scanner is itself third-party software, and handing it the Docker socket gives it control of the host | decisions.md D-04 | resolved → D-28 |
+| F-29 | gap | non-blocking | The requirement "Release token only for the release step" speaks of the release workflow; design Decision 8 names only the checkout of the release job, while the checkout of the docker job keeps its token in the git configuration too | delta spec `development-release`; .github/workflows/release.yml:81; design.md Decision 8 | resolved: the spec text applies, both checkouts of `release.yml` get `persist-credentials: false` (design Decision 8 adjusted) |
 
 ## Questions and answers
 
@@ -121,3 +125,23 @@ Findings F-15 to F-25 from the second challenger run (decisions D-01 to D-13 che
 
 - **Q:** Are the decisions D-01 to D-24 complete and correct?
   **A:** Yes, complete. No blocking finding is open; phase 3 waits for the archive of `limit-chaos-runs-for-dependabot` in `main` (D-16).
+
+### Phase 3 (2026-12-18)
+
+- Assumptions of D-10, checked in the GitHub documentation on 2026-12-18 (docs.github.com, "Dependabot options reference" and "Supported ecosystems and repositories"; dependabot-core `docker/README.md`):
+  - `cooldown` exists with `default-days`, `semver-major-days`, `semver-minor-days`, `semver-patch-days`, `include`, `exclude`; "This default cooldown does not apply to security updates"; for docker and github-actions only `default-days`. → confirmed
+  - Actions pinned by commit SHA are supported, and "Dependabot updates the version documentation of GitHub Actions when the comment is on the same line". → confirmed (D-08)
+  - Docker digest pins are supported ("Existing and newly introduced digest pins require an exact metadata match", also for multi-platform indexes); whether the digest of an unchanged tag is updated is not stated. → open, manual check after the merge
+- **Q (D-10):** How many days of cooldown for npm and GitHub Actions? Options: 3 days (recommended); 7 days; 1 day.
+  **A:** 3 days. → D-25
+
+### Phase 4 (2026-12-18)
+
+- **Q (F-27):** How are the configuration rules tested? Options: a `node:test` file `.github/tests/supply-chain.test.mjs` in the required job next to the phase gate tests, no new dependency, a configuration check and not a vulnerability scan (recommended); a one-off desk check only.
+  **A:** `node:test` in CI. → D-26
+- **Q (F-27, D-17):** How is the Prisma version check built and proven? Options: a script `app/migrate/check-version.mjs` called by the Dockerfile, unit-tested with fixture files, proven once by a real build with a changed version (recommended); an inline `node -e`, proven by one manual build.
+  **A:** Script plus unit test. → D-27
+- **Q (F-28):** Which scanner for the one manual image scan? Options: Grype from its official container pinned by digest, on a `docker save` archive mounted read-only, without the Docker socket (recommended); Trivy the same way; Docker Scout.
+  **A:** Grype without the socket. → D-28
+- **Q (F-26):** How does the SHA rule treat the local reusable workflow? Options: exempt `./` paths, the requirement speaks of actions from another repository (recommended); no exemption, inline `tests.yml` into `release.yml`.
+  **A:** Exempt `./` paths. → D-29
