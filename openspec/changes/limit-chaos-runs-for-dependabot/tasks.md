@@ -19,7 +19,7 @@ Tests first: the checks of `test-plan.md` are manual (no workflow tests exist, D
 ## 4. Checks
 
 - [x] 4.1 Run `openspec validate limit-chaos-runs-for-dependabot --strict` and `openspec validate --specs --strict`
-- [ ] 4.2 Do the manual checks of `test-plan.md` on this pull request; record the result; the Dependabot checks follow after the merge
+- [x] 4.2 Do the manual checks of `test-plan.md` on this pull request; record the result; the Dependabot checks follow after the merge (M-1 to M-4 done 2026-12-18; M-5 to M-9 open until the next Dependabot pull requests, D-09)
 
 ## Workflow follow-up
 

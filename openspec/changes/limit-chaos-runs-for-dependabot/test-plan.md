@@ -7,7 +7,7 @@ The project has no test level for workflow conditions (no `act`, no `actionlint`
 | Spec → requirement → scenario | Level | Test file | Cases | Decisions | Status |
 |---|---|---|---|---|---|
 | development-release → Chaos tests → Pull request opened | manual | M-1, M-7 | a person's pull request runs; a Dependabot update that is not skipped runs | D-01, D-05 | planned |
-| development-release → Chaos tests → Later commit | manual | M-2 | a push to the open pull request starts no chaos run | (unchanged) | planned |
+| development-release → Chaos tests → Later commit | manual | M-2 | a push to the open pull request starts no chaos run | (unchanged) | passing |
 | development-release → Chaos tests → Label | manual | M-3, M-9 | label `chaos` runs; another label gives a skipped run and does not cancel a running one | D-05, D-10 | planned |
 | development-release → Chaos tests → Failure does not block | manual | M-4 | the chaos check is not required; a skipped run reports as passed | (ADR 0018) | passing |
 | development-release → Chaos tests → Installation next to it | none (unchanged) | `chaos/tests/unit/guard.test.ts`, `make chaos` | the change does not touch the chaos package or its stack; covered by the existing tests | (unchanged) | planned |
@@ -40,7 +40,7 @@ The job condition in `chaos.yml` is compared by eye with `design.md` (Decision 1
 | Check | Steps | Expected | Done |
 |---|---|---|---|
 | M-1 Person's pull request | open the pull request of this change | chaos runs on amd64 and arm64 | yes, 2026-12-18 |
-| M-2 Later commit | push a further commit to it | no new chaos run | no |
+| M-2 Later commit | push a further commit to it | no new chaos run | yes, 2026-12-18 (push of 706cf07) |
 | M-3 Labels | set label `chaos`; while it runs, set another label | `chaos` starts a run; the other label gives a skipped run, the running one goes on | yes, 2026-12-18 |
 | M-4 Not blocking | look at the merge box of the pull request | chaos is not among the required checks; merge possible after the three required checks | yes, 2026-12-18 |
 | M-5 Tooling skipped | after the merge, on the next weekly Dependabot pull requests with `build: npm-dev:`, `build: release-tooling:` and a branch `dependabot/github_actions/` | the job "Chaos tests" of each is skipped | no |
