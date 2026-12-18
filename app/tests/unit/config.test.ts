@@ -59,11 +59,41 @@ describe('loadConfig', () => {
 
   it('reads the users, ignoring blanks and names that appear twice', () => {
     expect(loadConfig(env({ USERS: ' anna ,, Anna,max,' })).users).toEqual(['anna', 'max'])
-    expect(loadConfig(env({ USERS: '' })).users).toEqual([])
+    expect(loadConfig(env({ USERS: 'anna,,max' })).users).toEqual(['anna', 'max'])
+  })
+
+  // A USERS that is set must name somebody; an unset USERS is left to Compose (`${USERS:?}`) and the warning about an
+  // empty user table (decisions D-13, D-24 of add-chaos-tests).
+  it.each(['', ',', ' , ', ',,,'])('rejects USERS=%j without any valid name', (value) => {
+    expect(() => loadConfig(env({ USERS: value }))).toThrow(/USERS/)
+  })
+
+  it('accepts an unset USERS', () => {
+    expect(loadConfig(env()).users).toEqual([])
   })
 
   it('rejects a user name with unusual characters', () => {
     expect(() => loadConfig(env({ USERS: 'anna,<b>' }))).toThrow(/USERS/)
+  })
+
+  describe('URLs of the external services', () => {
+    const VARIABLES = [
+      ['YGOPRODECK_API_URL', 'ygoBaseUrl'],
+      ['TCGDEX_API_URL', 'tcgdexBaseUrl'],
+      ['EXCHANGE_RATE_API_URL', 'exchangeRateBaseUrl'],
+    ] as const
+
+    it.each(VARIABLES)('rejects an invalid %s with its name in the message', (name) => {
+      for (const value of ['not a url', 'ftp://example.com/api', 'example.com/api', 'http://']) {
+        expect(() => loadConfig(env({ [name]: value })), value).toThrow(new RegExp(name))
+      }
+    })
+
+    it.each(VARIABLES)('accepts an http(s) URL for %s and keeps the default when it is unset or blank', (name, key) => {
+      expect(loadConfig(env({ [name]: 'http://localhost:8080/api/' }))[key]).toBe('http://localhost:8080/api/')
+      expect(loadConfig(env({ [name]: ' https://mirror.example.org/v2 ' }))[key]).toBe('https://mirror.example.org/v2')
+      expect(loadConfig(env({ [name]: '  ' }))[key]).toBe(loadConfig(env())[key])
+    })
   })
 
   describe('scheduled price reload', () => {

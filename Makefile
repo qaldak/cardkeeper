@@ -1,7 +1,8 @@
-# Convenience wrappers around docker compose. Everything runs in containers, nothing is installed on the host.
+# Convenience wrappers around docker compose. Everything runs in containers, nothing is installed on the host, except for
+# `make chaos`, which needs Node 24 next to Docker on the developer host (README §Tests).
 DEV := docker compose -f docker-compose.yml -f docker-compose.dev.yml
 
-.PHONY: help up down logs dev test lint typecheck migration shell
+.PHONY: help up down logs dev test lint typecheck chaos migration shell
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-10s %s\n", $$1, $$2}'
@@ -26,6 +27,10 @@ lint: ## Run ESLint only
 
 typecheck: ## Run the TypeScript type check only
 	$(DEV) run --rm --no-deps test npm run typecheck
+
+chaos: ## Run the container chaos tests on the developer host (needs Docker and Node 24; own stack cardkeeper-chaos)
+	npm --prefix chaos ci --no-audit --no-fund
+	npm --prefix chaos test
 
 migration: ## Create a new Prisma migration: make migration name=add_something
 	@test -n "$(name)" || (echo "usage: make migration name=<migration_name>" && exit 1)

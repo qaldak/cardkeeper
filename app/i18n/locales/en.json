@@ -22,7 +22,8 @@
     "back": "← Back to overview",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "tryAgain": "Try again"
   },
   "status": {
     "ACTIVE": "Active",
@@ -297,6 +298,8 @@
   },
   "errors": {
     "unknown": "Something went wrong. Please try again.",
+    "database_unavailable": "The database cannot be reached at the moment. Please try again in a minute.",
+    "no_connection": "No connection to the app. Please check the network connection and try again.",
     "validation_error": "The input is invalid.",
     "purchase_date_in_future": "The purchase date cannot be in the future.",
     "purchase_date_too_early": "The purchase date cannot be before 1990.",

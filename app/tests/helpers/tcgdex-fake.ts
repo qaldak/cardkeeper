@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { reachFake, type NetworkMode } from './network'
 import { PNG_BYTES } from './png'
 
 export type RawTcgdexCard = Record<string, unknown> & { id: string, name: string, image?: string, localId?: string }
@@ -41,6 +42,8 @@ export interface FakeTcgdexServer {
   /** Images requested from the image host so far. */
   requestedImages: string[]
   failImages: boolean
+  /** `offline` refuses every request (card API and image host), `hang` never answers it (see helpers/network.ts). */
+  network: NetworkMode
   /** Simulates an API that answers a German request for an untranslated card with the English card. */
   germanFallsBackToEnglish: boolean
 }
@@ -57,8 +60,10 @@ export function createFakeTcgdexServer(initial: FakePokemonCard[]): FakeTcgdexSe
     requestedUrls: [],
     requestedImages: [],
     failImages: false,
+    network: 'online',
     germanFallsBackToEnglish: false,
-    fetchFn: (async (input: URL | RequestInfo) => {
+    fetchFn: (async (input: URL | RequestInfo, init?: RequestInit) => {
+      await reachFake(server.network, init)
       const url = new URL(input instanceof Request ? input.url : String(input))
       if (url.hostname === 'assets.tcgdex.net') {
         server.requestedImages.push(url.pathname)

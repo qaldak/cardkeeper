@@ -22,7 +22,8 @@
     "back": "← Zur Übersicht",
     "previous": "Zurück",
     "next": "Weiter",
-    "page": "Seite {page} von {pages}"
+    "page": "Seite {page} von {pages}",
+    "tryAgain": "Erneut versuchen"
   },
   "status": {
     "ACTIVE": "Aktiv",
@@ -297,6 +298,8 @@
   },
   "errors": {
     "unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+    "database_unavailable": "Die Datenbank ist im Moment nicht erreichbar. Bitte versuche es in einer Minute erneut.",
+    "no_connection": "Keine Verbindung zur App. Bitte prüfe die Netzwerkverbindung und versuche es erneut.",
     "validation_error": "Die Eingabe ist ungültig.",
     "purchase_date_in_future": "Das Kaufdatum darf nicht in der Zukunft liegen.",
     "purchase_date_too_early": "Das Kaufdatum darf nicht vor 1990 liegen.",

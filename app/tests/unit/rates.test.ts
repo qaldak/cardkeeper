@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createExchangeRateService } from '../../server/services/rates'
+import { shortTimeouts, unanswered } from '../helpers/network'
 
 /** A fake Frankfurter: answers `latest?base=X&symbols=Y` from a table, counts the requests. */
 function fakeFrankfurter(table: Record<string, number>) {
@@ -126,5 +127,20 @@ describe('exchange rates', () => {
       expect(convert(5, 'EUR')).toBeNull()
       expect(urls).toHaveLength(0)
     })
+  })
+})
+
+// Network loss towards the exchange-rate service (decision D-14 of add-chaos-tests): a service that never answers is given
+// up after 5 seconds and handled like any other failure, so the original amount is shown.
+describe('exchange rates without an answer', () => {
+  it('gives up after 5 seconds and has no rate', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const timeouts = shortTimeouts()
+    const fetchFn = vi.fn((_input: URL | RequestInfo, init?: RequestInit) => unanswered(init)) as unknown as typeof fetch
+    const service = createExchangeRateService({ baseUrl: 'https://rates.test/v1/', fetchFn, now: () => new Date('2026-10-10T08:00:00Z') })
+    expect(await service.rate('EUR', 'CHF')).toBeNull()
+    expect(timeouts).toEqual([5_000])
+    expect(warn).toHaveBeenCalledOnce()
+    vi.restoreAllMocks()
   })
 })

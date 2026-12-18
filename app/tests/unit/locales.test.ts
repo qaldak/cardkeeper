@@ -32,6 +32,15 @@ describe('locale files', () => {
     expect(different).toEqual([])
   })
 
+  // Texts chosen by an error code at runtime (`errors.<code>`), which the scan below cannot find (decisions D-02, D-10,
+  // D-14 of add-chaos-tests).
+  it('have the texts for an unreachable database, no connection and trying again, in both languages', () => {
+    for (const key of ['errors.database_unavailable', 'errors.no_connection', 'common.tryAgain']) {
+      expect(german[key], `de ${key}`).toBeTruthy()
+      expect(english[key], `en ${key}`).toBeTruthy()
+    }
+  })
+
   it('have a header for every column of the table export, in both languages', () => {
     for (const key of COLUMN_KEYS) {
       expect(german[`export.columns.${key}`], `de export.columns.${key}`).toBeTruthy()

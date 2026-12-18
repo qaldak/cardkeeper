@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { downloadImage } from '../../server/lib/image-download'
+import { shortTimeouts, unanswered } from '../helpers/network'
 import { PNG_BYTES, streamResponse } from '../helpers/png'
 
 const options = { allowedHosts: ['images.ygoprodeck.com'], maxBytes: 1024 }
@@ -35,5 +36,15 @@ describe('downloadImage', () => {
 
     const streamed = vi.fn().mockResolvedValue(streamResponse(new Uint8Array(2048)))
     await expect(downloadImage('https://images.ygoprodeck.com/a.jpg', { ...options, fetchFn: streamed })).rejects.toThrow(/too large/)
+  })
+
+  // Network loss towards the image host (decision D-14 of add-chaos-tests): a host that never answers is given up after
+  // 15 seconds, so the card is created without the image.
+  it('gives up on a host that does not answer after 15 seconds', async () => {
+    const timeouts = shortTimeouts()
+    const fetchFn = vi.fn((_input: URL | RequestInfo, init?: RequestInit) => unanswered(init)) as unknown as typeof fetch
+    await expect(downloadImage('https://images.ygoprodeck.com/a.jpg', { ...options, fetchFn })).rejects.toThrow()
+    expect(timeouts).toEqual([15_000])
+    vi.restoreAllMocks()
   })
 })

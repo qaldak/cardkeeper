@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { HttpError } from '../../server/lib/errors'
 import { mapTcgdexPricing } from '../../server/tcg/tcgdex/pricing'
 import { createTcgdexAdapter } from '../../server/tcg/tcgdex/adapter'
 import { createRegistry } from '../../server/tcg/registry'
 import type { PokemonAttributes, PokemonDetails } from '../../shared/types/pokemon'
+import { shortTimeouts } from '../helpers/network'
+import { createFakeTcgdexServer, furret } from '../helpers/tcgdex-fake'
 
 const load = (name: string) =>
   JSON.parse(readFileSync(new URL(`../fixtures/tcgdex/${name}.json`, import.meta.url), 'utf8')) as Record<string, unknown>
@@ -390,5 +392,30 @@ describe('TCGdex adapter: Japanese cards', () => {
     fetchFn.mockClear()
     await ja.searchCards('ピカ', 'ja')
     expect(String((fetchFn.mock.calls[0] as unknown as [URL])[0])).toContain('/v2/ja/cards?name=')
+  })
+})
+
+// Network loss towards TCGdex (decision D-14 of add-chaos-tests): a refused connection and a server that never answers
+// both end as 502 `upstream_unreachable`, the latter after the timeout of 10 seconds.
+describe('TCGdex adapter: network loss', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  const adapterFor = (network: 'offline' | 'hang') => {
+    const fake = createFakeTcgdexServer([furret()])
+    fake.network = network
+    return createTcgdexAdapter({ baseUrl: 'https://tcgdex.test/v2', fetchFn: fake.fetchFn })
+  }
+
+  it('reports a refused connection as unreachable', async () => {
+    await expect(adapterFor('offline').searchCards('Furret', 'en')).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+    await expect(adapterFor('offline').fetchCardById('swsh3-136', 'en')).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+  })
+
+  it('gives up on a server that does not answer after 10 seconds', async () => {
+    const timeouts = shortTimeouts()
+    await expect(adapterFor('hang').fetchCardById('swsh3-136', 'en')).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+    expect(timeouts).toEqual([10_000])
   })
 })

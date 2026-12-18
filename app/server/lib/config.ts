@@ -80,7 +80,11 @@ function priceRefresh(env: Record<string, string | undefined>): PriceRefreshConf
   }
 }
 
-/** "anna, max,sven" → ["anna", "max", "sven"]; a name that appears twice (in any case) is kept once. */
+/**
+ * "anna, max,sven" → ["anna", "max", "sven"]; a name that appears twice (in any case) is kept once. An unset USERS gives
+ * no users (Compose refuses it before the start, `${USERS:?}`); a USERS that is set but names nobody (empty, ",") is an
+ * error (decisions D-13, D-24 of the change add-chaos-tests).
+ */
 function parseUsers(value: string | undefined): string[] {
   const seen = new Set<string>()
   const users: string[] = []
@@ -93,7 +97,29 @@ function parseUsers(value: string | undefined): string[] {
       users.push(name)
     }
   }
+  if (value !== undefined && users.length === 0) {
+    throw new Error('USERS is set but names nobody; list at least one user, e.g. USERS=anna,max')
+  }
   return users
+}
+
+/** The base URL of an external service: an absolute http(s) URL, or the default when the variable is unset or blank. */
+function serviceUrl(value: string | undefined, fallback: string, name: string): string {
+  const url = value?.trim() ?? ''
+  if (url === '') {
+    return fallback
+  }
+  let parsed: URL
+  try {
+    parsed = new URL(url)
+  }
+  catch {
+    throw new Error(`${name} must be an http(s) URL, got "${value}"`)
+  }
+  if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.hostname === '') {
+    throw new Error(`${name} must be an http(s) URL, got "${value}"`)
+  }
+  return url
 }
 
 function sessionSecret(value: string | undefined): string {
@@ -111,9 +137,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     maxUploadBytes: Math.round(positiveNumber(env.MAX_UPLOAD_MB, 5, 'MAX_UPLOAD_MB') * 1024 * 1024),
     sessionSecret: sessionSecret(env.SESSION_SECRET),
     users: parseUsers(env.USERS),
-    ygoBaseUrl: env.YGOPRODECK_API_URL?.trim() || 'https://db.ygoprodeck.com/api/v7',
-    tcgdexBaseUrl: env.TCGDEX_API_URL?.trim() || 'https://api.tcgdex.net/v2',
-    exchangeRateBaseUrl: env.EXCHANGE_RATE_API_URL?.trim() || 'https://api.frankfurter.dev/v1',
+    ygoBaseUrl: serviceUrl(env.YGOPRODECK_API_URL, 'https://db.ygoprodeck.com/api/v7', 'YGOPRODECK_API_URL'),
+    tcgdexBaseUrl: serviceUrl(env.TCGDEX_API_URL, 'https://api.tcgdex.net/v2', 'TCGDEX_API_URL'),
+    exchangeRateBaseUrl: serviceUrl(env.EXCHANGE_RATE_API_URL, 'https://api.frankfurter.dev/v1', 'EXCHANGE_RATE_API_URL'),
     displayCurrency: currencyCode(env.DISPLAY_CURRENCY, 'DISPLAY_CURRENCY'),
     priceRefresh: priceRefresh(env),
   }

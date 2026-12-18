@@ -6,6 +6,7 @@ import { ALL_OWNERS, cardLinkQuery, overviewOwner, OVERVIEW_QUERY_COOKIE } from 
 import { CARD_STATUSES, isCardStatus } from '#shared/utils/status'
 
 const { t } = useI18n()
+const apiError = useApiError()
 const { money } = useFormat()
 const labels = useGameLabels()
 const route = useRoute()
@@ -369,7 +370,7 @@ function resetFilters() {
       </UButton>
     </div>
 
-    <UAlert v-if="error" color="error" variant="subtle" :title="t('errors.unknown')" class="mb-4" />
+    <UAlert v-if="error" color="error" variant="subtle" :title="apiError(error)" class="mb-4" />
 
     <div v-if="data && data.items.length > 0" class="flex flex-wrap gap-5">
       <CardTile v-for="card in data.items" :key="card.id" :card="card" :show-game="game === undefined" :link-query="linkQuery" />

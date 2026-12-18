@@ -1,5 +1,8 @@
-// Liveness/readiness probe: succeeds only if the database answers.
+import { checkDatabase } from '../lib/health'
+
+// Liveness/readiness probe: 200 only if the database answers within 3 seconds, 503 `database_unavailable` if it is not
+// reachable (spec operations → Health endpoint).
 export default handle(async () => {
-  await useServices().db.$queryRaw`SELECT 1`
+  await checkDatabase(useServices().db)
   return { status: 'ok' }
 })

@@ -1,3 +1,5 @@
+import { errorKey } from '#shared/utils/session'
+
 /** Turns a failed API call into a translated, user facing message based on the error `code`. */
 export function useApiError() {
   const { t, te } = useI18n()
@@ -10,6 +12,7 @@ export function useApiError() {
       user.value = null
       void navigateTo('/login')
     }
-    return code && te(`errors.${code}`) ? t(`errors.${code}`, { min: 8 }) : t('errors.unknown')
+    // A database outage, a call without any answer and every known code have their own text (D-02, D-14).
+    return t(errorKey(error, key => te(key)), { min: 8 })
   }
 }

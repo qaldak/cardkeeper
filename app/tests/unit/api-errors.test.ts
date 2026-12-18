@@ -37,6 +37,30 @@ describe('toErrorResponse', () => {
       message: 'Internal server error',
     })
     expect(badRequest('x').status).toBe(400)
+    expect(toErrorResponse(new Error('relation "cards" does not exist'))).toEqual({
+      status: 500,
+      code: 'internal_error',
+      message: 'Internal server error',
+    })
+  })
+
+  it('answers an unreachable database with 503 and a fixed message without host or role', () => {
+    const error = Object.assign(new Error('Can\'t reach database server at db:5432 as cardkeeper'), {
+      name: 'PrismaClientKnownRequestError',
+      code: 'P1001',
+      meta: { driverAdapterError: { cause: { kind: 'DatabaseNotReachable', host: 'db', port: 5432 } } },
+    })
+    const response = toErrorResponse(error)
+    expect(response).toEqual({ status: 503, code: 'database_unavailable', message: 'Database not reachable' })
+    expect(JSON.stringify(response)).not.toMatch(/db:5432|cardkeeper/)
+  })
+
+  it('keeps a wrong database password at runtime a 500', () => {
+    const error = Object.assign(new Error('Authentication failed against the database server, the provided database credentials for `cardkeeper` are not valid'), {
+      code: 'P1000',
+      meta: { driverAdapterError: { cause: { kind: 'AuthenticationFailed', user: 'cardkeeper' } } },
+    })
+    expect(toErrorResponse(error)).toEqual({ status: 500, code: 'internal_error', message: 'Internal server error' })
   })
 })
 
