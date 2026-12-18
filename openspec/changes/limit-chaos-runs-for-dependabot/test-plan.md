@@ -43,9 +43,9 @@ The job condition in `chaos.yml` is compared by eye with `design.md` (Decision 1
 | M-2 Later commit | push a further commit to it | no new chaos run | yes, 2026-12-18 (push of 706cf07) |
 | M-3 Labels | set label `chaos`; while it runs, set another label | `chaos` starts a run; the other label gives a skipped run, the running one goes on | yes, 2026-12-18 |
 | M-4 Not blocking | look at the merge box of the pull request | chaos is not among the required checks; merge possible after the three required checks | yes, 2026-12-18 |
-| M-5 Tooling skipped | after the merge, on the next weekly Dependabot pull requests with `build: npm-dev:`, `build: release-tooling:` and a branch `dependabot/github_actions/` | the job "Chaos tests" of each is skipped | no |
+| M-5 Tooling skipped | after the merge, on the next weekly Dependabot pull requests with `build: npm-dev:`, `build: release-tooling:` and a branch `dependabot/github_actions/` | the job "Chaos tests" of each is skipped | partly: `build: release-tooling:` skipped on 2026-12-18 (`dependabot/npm_and_yarn/multi-37794c0b4d` #128, `dependabot/npm_and_yarn/undici-6.29.1`; only skipped runs); `build: npm-dev:` and `dependabot/github_actions/` open |
 | M-6 Icons and fonts skipped | the next Dependabot pull request for `@iconify-json/*` or `@fontsource/*` | job skipped | no |
-| M-7 Runtime runs | the next Dependabot pull request with `chore: npm:` for another package, and any of `build: npm-chaos:`, `build: docker:`, `build: compose:` | chaos runs on both architectures | no |
+| M-7 Runtime runs | the next Dependabot pull request with `chore: npm:` for another package, and any of `build: npm-chaos:`, `build: docker:`, `build: compose:` | chaos runs on both architectures | partly: `chore: npm:` ran on 2026-12-18 (cross-spawn #126, node-forge #127, fast-uri #129, terser; one successful run each on opening, the runs of the labels Dependabot sets were skipped and did not cancel it); `build: npm-chaos:`, `build: docker:`, `build: compose:` open |
 | M-8 Prisma runs | the next Prisma update by Dependabot | chaos runs | no |
 | M-9 Label on skipped | set `chaos` on one pull request of M-5 or M-6 | chaos runs on both architectures | no |
 
