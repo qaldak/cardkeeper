@@ -1,6 +1,6 @@
 # Delivery harness (Claude Code plugin), v0.1
 
-Takes a new requirement from intake to pull request in fixed phases. The point is the part before the code: the requirement is challenged against what already exists, open questions are asked and answered, decisions and revised earlier decisions are written down, and the tests are worked out. Only after the user's explicit approval does the implementation start. Decision: [ADR 0028](../docs/adr/0028-delivery-harness.md).
+Takes a new requirement from intake to pull request in fixed phases. The point is the part before the code: the requirement is challenged against what already exists, open questions are asked and answered, decisions and revised earlier decisions are written down, and the tests are worked out. Only after the user's explicit approval does the implementation start. Decision: [ADR 0029](../docs/adr/0029-delivery-harness.md).
 
 ## Use
 

@@ -1,4 +1,4 @@
-# ADR 0028: Delivery harness: challenge requirements before implementing, as a Claude Code plugin in the repository
+# ADR 0029: Delivery harness: challenge requirements before implementing, as a Claude Code plugin in the repository
 
 - **Status:** Accepted
 - **Date:** 2026-12-17

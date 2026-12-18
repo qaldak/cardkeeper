@@ -121,7 +121,7 @@ Specs: [`export`](../openspec/specs/export/spec.md), [ADR 0013](adr/0013-csv-exp
 | Currency | [`currency-conversion`](../openspec/specs/currency-conversion/spec.md), ADR 0012 |
 | Remembered state | ADR 0020 |
 | Operations, configuration | [`operations`](../openspec/specs/operations/spec.md), `README.md` §Configuration |
-| Development, releases | [`development-release`](../openspec/specs/development-release/spec.md), ADR 0015, 0018, 0028 (delivery harness) |
+| Development, releases | [`development-release`](../openspec/specs/development-release/spec.md), ADR 0015, 0018, 0029 (delivery harness) |
 
 ## 6. Maintenance
 
