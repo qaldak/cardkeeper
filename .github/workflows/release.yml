@@ -32,15 +32,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # A personal access token is needed to push the release commit to a protected main branch.
-          # Without the RELEASE_TOKEN secret the workflow token is used.
+          # The token is used for the fetch only and is not kept in the git configuration, so no later step
+          # (for example an install script of the release tooling) can read it there (ADR 0031).
           token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # semantic-release 26 needs Node.js >= 26.13 (LTS "Lithium"). Only the release tooling runs on it:
           # the tests and the image of the application stay on Node.js 24.
@@ -48,19 +49,13 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
+      # Install scripts are switched off by .npmrc (ADR 0031).
       - name: Install release tooling
         run: npm ci
 
-      # semantic-release always starts at 1.0.0 when the repository has no version tag yet. Anchoring
-      # v0.0.0 at the first commit makes the first feature release 0.1.0, so that only a breaking
-      # change (feat!, fix!, BREAKING CHANGE) ever produces a new major version.
-      - name: Bootstrap version tag
-        run: |
-          if [ -z "$(git tag --list 'v[0-9]*')" ]; then
-            git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD | tail -n 1)"
-            git push origin v0.0.0
-          fi
-
+      # Only this step gets the token. A personal access token is needed to push the release commit to a protected
+      # main branch; without the RELEASE_TOKEN secret the workflow token is used. semantic-release builds its own
+      # authenticated push URL from GITHUB_TOKEN.
       - name: Semantic release
         id: semantic
         run: npx semantic-release
@@ -78,18 +73,19 @@ jobs:
 
     steps:
       - name: Checkout released version
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: v${{ needs.release.outputs.version }}
+          persist-credentials: false
 
       - name: Set up QEMU (arm64 emulation)
-        uses: docker/setup-qemu-action@v4
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -97,7 +93,7 @@ jobs:
 
       - name: Image metadata
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
@@ -107,7 +103,7 @@ jobs:
             type=raw,value=latest
 
       - name: Build and push (amd64 + arm64)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ./app
           platforms: linux/amd64,linux/arm64

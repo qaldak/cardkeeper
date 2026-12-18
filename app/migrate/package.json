@@ -1,0 +1,12 @@
+{
+  "name": "cardkeeper-migrate",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Migration tooling of the runtime image: only the Prisma CLI, installed with npm ci into /opt/migrate (app/Dockerfile). Its version must equal @prisma/client in app/package.json (check-version.mjs).",
+  "dependencies": {
+    "prisma": "7.10.1"
+  },
+  "overrides": {
+    "effect": ">=3.22.1 <4"
+  }
+}

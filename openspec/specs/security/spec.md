@@ -1,7 +1,7 @@
 # Security Specification
 
 ## Purpose
-Hardening of responses and downloads: security headers, protection against cross-site write requests and restriction of the hosts that images are loaded from. Sign-in and ownership rights are in `users-access`. HTTPS, HSTS and a content security policy are left to the reverse proxy. Decision: [ADR 0021](../../../docs/adr/0021-security-headers-and-cross-site-protection.md).
+Hardening of responses and downloads: security headers, protection against cross-site write requests and restriction of the hosts that images are loaded from. Sign-in and ownership rights are in `users-access`. HTTPS, HSTS and a content security policy are left to the reverse proxy. Known vulnerabilities in what ships, and how they are closed or recorded. Decisions: [ADR 0021](../../../docs/adr/0021-security-headers-and-cross-site-protection.md), [ADR 0031](../../../docs/adr/0031-known-vulnerabilities-and-supply-chain.md).
 
 ## Requirements
 
