@@ -102,3 +102,16 @@ Results on 2026-12-18:
 - M-1 to M-8 are done before the merge. M-9 to M-13 can only happen after the merge and stay open at the merge. They are done before `/opsx:archive` and before ADR 0031 is set to Accepted (tasks.md, Workflow follow-up).
 
 Confirmed by the user as complete on 2026-12-18.
+
+## Verification (2026-12-19)
+
+Verifier report: PASS, no blocking finding. All six non-blocking findings are fixed in 89cf84d:
+- V-1: the release checkout no longer gets the release token.
+- V-2: ADR 0031 cites D-01 to D-31.
+- V-3: ADR 0031 renders the instruction in English.
+- V-4: the test count is updated.
+- V-5: D-16 names M-10 for the archived M-7.
+- V-6: `app/migrate/.npmrc` is added.
+
+The required CI of 89cf84d (run of the Tests workflow) passed. Not re-checked by the verifier: the CI job logs (they need a GitHub login), and M-2 and M-4 (done by the user). M-9 to M-13 follow after the merge.
+
