@@ -1,3 +1,26 @@
+## [0.29.6](https://github.com/qaldak/cardkeeper/compare/v0.29.5...v0.29.6) (2026-12-18)
+
+### Bug Fixes
+
+* close known vulnerabilities and harden the supply chain ([537d1d3](https://github.com/qaldak/cardkeeper/commit/537d1d3eec3fc1019659db14a6571fa819720966))
+* give the release token only to the semantic-release step ([89cf84d](https://github.com/qaldak/cardkeeper/commit/89cf84d4b871e1fc4c71846be012fec69e051a7e))
+* remove npm, npx and corepack from the runtime image ([fa08f59](https://github.com/qaldak/cardkeeper/commit/fa08f594d22d564dd2a11ce9c92b7b25d5a9d14c))
+
+### CI
+
+* remove the temporary release dry run ([bfd0cee](https://github.com/qaldak/cardkeeper/commit/bfd0cee6e322c2062e5348e7b100988a16117fc4))
+* start the release dry run on push to the change branch ([f2085e2](https://github.com/qaldak/cardkeeper/commit/f2085e251611d4c8ed60107902dcdee8791886c1))
+
+### Documentation
+
+* archive limit-chaos-runs-for-dependabot and merge its specs ([#132](https://github.com/qaldak/cardkeeper/issues/132)) ([4306442](https://github.com/qaldak/cardkeeper/commit/4306442ddce26576061cbf8beaba9eaa3eba7b00))
+* record first Dependabot results of the chaos skip rule ([a477f40](https://github.com/qaldak/cardkeeper/commit/a477f406462f857eb4465d041eb3bf46470041d5))
+* record the challenge and decisions of close-vulnerabilities ([4e66f66](https://github.com/qaldak/cardkeeper/commit/4e66f666c03edf515cdfaec238dd341b42f80a50))
+* record the CI and chaos results of close-vulnerabilities ([21845bc](https://github.com/qaldak/cardkeeper/commit/21845bc5994b47cca77d4d4c3650bf7bc4dfd8ea))
+* record the release dry run of close-vulnerabilities ([f89853a](https://github.com/qaldak/cardkeeper/commit/f89853a834c0250a04a14744b7f735d217ece391))
+* record the verification of close-vulnerabilities ([022c813](https://github.com/qaldak/cardkeeper/commit/022c8133712f0455ce3d7429b5ec5744fc681e60))
+* specify close-vulnerabilities and confirm its test plan ([5c89cf3](https://github.com/qaldak/cardkeeper/commit/5c89cf330990e8bc84ac2dcea5b3fd1a1ffb7c7b))
+
 ## [0.29.5](https://github.com/qaldak/cardkeeper/compare/v0.29.4...v0.29.5) (2026-12-18)
 
 ### Maintenance
