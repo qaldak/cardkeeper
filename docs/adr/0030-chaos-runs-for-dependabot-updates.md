@@ -1,8 +1,8 @@
 # ADR 0030: Chaos runs for Dependabot updates only when the update can change the container
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-18, merge of pull request #120; the Dependabot checks M-5 to M-9 of the archived test plan are partly open)
 - **Date:** 2026-12-18
-- **Origin:** User requirement (User instruction 2026-12-18: run the chaos tests for Dependabot pull requests only when the update can change the behaviour at container level, skip pure tooling such as icons, fonts and ESLint, keep the label `chaos` as a manual start); the choices below are user decisions D-01 to D-13 of the change `limit-chaos-runs-for-dependabot`, recorded in `openspec/changes/limit-chaos-runs-for-dependabot/decisions.md`.
+- **Origin:** User requirement (User instruction 2026-12-18: run the chaos tests for Dependabot pull requests only when the update can change the behaviour at container level, skip pure tooling such as icons, fonts and ESLint, keep the label `chaos` as a manual start); the choices below are user decisions D-01 to D-13 of the change `limit-chaos-runs-for-dependabot`, recorded in `openspec/changes/archive/2026-12-18-limit-chaos-runs-for-dependabot/decisions.md`.
 - **Specs:** [`development-release`](../../openspec/specs/development-release/spec.md)
 - **Supersedes:** the CI-trigger point of [ADR 0028](0028-chaos-tests-and-database-outage.md) (Decision, "Chaos test level") for Dependabot pull requests; the rest of ADR 0028 stays valid.
 
@@ -43,6 +43,6 @@ The chaos workflow is not a required check ([ADR 0018](0018-main-branch-protecti
 ## Sources
 
 - User message 2026-12-18 (ten Dependabot pull requests after the merge of #108)
-- User instruction 2026-12-18 (requirement and answers, `openspec/changes/limit-chaos-runs-for-dependabot/challenge.md`)
-- `openspec/changes/limit-chaos-runs-for-dependabot/decisions.md` (D-01 to D-13), `design.md`
+- User instruction 2026-12-18 (requirement and answers, `openspec/changes/archive/2026-12-18-limit-chaos-runs-for-dependabot/challenge.md`)
+- `openspec/changes/archive/2026-12-18-limit-chaos-runs-for-dependabot/decisions.md` (D-01 to D-13), `design.md`
 - `.github/workflows/chaos.yml`, `.github/workflows/tests.yml`, `.github/dependabot.yml`, `app/package.json`, `app/Dockerfile`, `app/nuxt.config.ts`, git log of the Dependabot pull requests
