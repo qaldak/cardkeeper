@@ -1,8 +1,8 @@
 # ADR 0028: Chaos tests at container level and the behaviour on a database outage
 
-- **Status:** Proposed (draft of the change `add-chaos-tests`; becomes Accepted with its merge)
+- **Status:** Accepted (2026-12-18, merge of pull request #108)
 - **Date:** 2026-12-17
-- **Origin:** User requirement (User instruction 2026-12-17: chaos tests for a database outage, a hard container kill, broken environment variables and network loss); the choices below are user decisions D-01 to D-26 of the change `add-chaos-tests`, recorded in `openspec/changes/add-chaos-tests/decisions.md`.
+- **Origin:** User requirement (User instruction 2026-12-17: chaos tests for a database outage, a hard container kill, broken environment variables and network loss); the choices below are user decisions D-01 to D-26 of the change `add-chaos-tests`, recorded in `openspec/changes/archive/2026-12-18-add-chaos-tests/decisions.md`.
 - **Specs:** [`operations`](../../openspec/specs/operations/spec.md), [`development-release`](../../openspec/specs/development-release/spec.md), [`user-interface`](../../openspec/specs/user-interface/spec.md), [`users-access`](../../openspec/specs/users-access/spec.md), [`security`](../../openspec/specs/security/spec.md), [`game-adapters`](../../openspec/specs/game-adapters/spec.md)
 
 ## Context
@@ -47,6 +47,6 @@ This ADR extends [ADR 0003](0003-postgresql-prisma.md) (PostgreSQL with Prisma) 
 
 ## Sources
 
-- User instruction 2026-12-17 (requirement and answers, `openspec/changes/add-chaos-tests/challenge.md`)
-- `openspec/changes/add-chaos-tests/decisions.md` (D-01 to D-26), `design.md`
+- User instruction 2026-12-17 (requirement and answers, `openspec/changes/archive/2026-12-18-add-chaos-tests/challenge.md`)
+- `openspec/changes/archive/2026-12-18-add-chaos-tests/decisions.md` (D-01 to D-26), `design.md`
 - `docker-compose.yml`, `app/Dockerfile`, `app/docker-entrypoint.sh`, `app/server/db.ts`, `app/server/lib/api-errors.ts`, `app/app/composables/useAuth.ts`, `.github/workflows/tests.yml`
