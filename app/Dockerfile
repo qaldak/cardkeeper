@@ -3,9 +3,11 @@
 # Multi-stage build for the cardkeeper web app (Nuxt 3/4 + Prisma + PostgreSQL).
 #   runtime  production image (default target)
 #   dev      development/test image, the source is bind mounted by docker-compose.dev.yml
-ARG NODE_VERSION=24
+#
+# The Node base image is pinned by tag and the digest of its multi-arch index, the same in both FROM lines. Dependabot
+# updates the digest as a "chore: docker:" pull request, so a patched base image gives a patch release (ADR 0031).
 
-FROM node:${NODE_VERSION}-alpine AS base
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS base
 WORKDIR /app
 # Prisma's schema engine needs OpenSSL on Alpine.
 RUN apk add --no-cache openssl
@@ -18,7 +20,7 @@ ENV CHECKPOINT_DISABLE=1 \
 # The dependency and build stages always run on the builder's native platform. The Nitro bundle is
 # plain JavaScript (no native binaries), so a multi-arch build does not have to run npm and nuxt
 # under QEMU emulation, which would take very long for the arm64 image.
-FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS build-base
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build-base
 WORKDIR /app
 RUN apk add --no-cache openssl
 ENV CHECKPOINT_DISABLE=1 \
@@ -58,16 +60,22 @@ ENV NODE_ENV=production \
     NODE_OPTIONS=--max-old-space-size=256
 
 # Migration tooling: only the Prisma CLI in its own directory, the app itself is a self-contained
-# Nitro bundle. The CLI version is read from package.json so it always matches @prisma/client.
+# Nitro bundle. The CLI comes from its own lockfile in migrate/ (ADR 0031); the build stops when its
+# version differs from @prisma/client of the app. Its install scripts (schema engine for the target
+# platform) run on purpose: the one exception to the switched-off install scripts.
 # The npm cache of the install (about 300 MB) is removed in the same step, so it never reaches a layer.
+# npm, npx and corepack of the base image are removed afterwards: nothing in the runtime image uses them, and the
+# packages bundled in npm carry known vulnerabilities (ADR 0031, docs/known-vulnerabilities.md).
 # The directory stays owned by root and read-only for `node`: `prisma migrate deploy` only reads it
 # (it writes to ~/.cache and ~/.config of `node`), and a `chown -R` would copy it into another layer.
 WORKDIR /opt/migrate
+COPY migrate/package.json migrate/package-lock.json migrate/check-version.mjs ./
 COPY package.json /tmp/app-package.json
-RUN npm init -y > /dev/null \
-    && npm install --omit=dev --no-audit --no-fund \
-        "prisma@$(node -p "require('/tmp/app-package.json').devDependencies.prisma")" \
-    && rm -rf /tmp/app-package.json /root/.npm
+RUN node check-version.mjs package-lock.json /tmp/app-package.json \
+    && npm ci --omit=dev --no-audit --no-fund --ignore-scripts=false \
+    && rm -rf /tmp/app-package.json /root/.npm \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 

@@ -117,6 +117,7 @@ Specs: [`export`](../openspec/specs/export/spec.md), [ADR 0013](adr/0013-csv-exp
 |---|---|
 | Sign-in, rights | [`users-access`](../openspec/specs/users-access/spec.md), ADR 0008, 0009 |
 | Headers, cross-site protection | [`security`](../openspec/specs/security/spec.md), ADR 0021 |
+| Known vulnerabilities, supply chain | [`security`](../openspec/specs/security/spec.md), [`development-release`](../openspec/specs/development-release/spec.md), [ADR 0031](adr/0031-known-vulnerabilities-and-supply-chain.md), [`known-vulnerabilities.md`](known-vulnerabilities.md) |
 | Languages | [`user-interface`](../openspec/specs/user-interface/spec.md), ADR 0006 |
 | Currency | [`currency-conversion`](../openspec/specs/currency-conversion/spec.md), ADR 0012 |
 | Remembered state | ADR 0020 |

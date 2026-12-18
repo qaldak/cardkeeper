@@ -46,5 +46,12 @@
     "typescript": "^6.0.3",
     "vitest": "^5.0.5",
     "vue-tsc": "^3.4.1"
+  },
+  "overrides": {
+    "effect": ">=3.22.1 <4",
+    "tar": ">=8.0.2 <9",
+    "readdir-glob": {
+      "minimatch": ">=11.0.10 <12"
+    }
   }
 }

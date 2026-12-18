@@ -147,7 +147,7 @@ The image is published as `X.Y.Z`, `X.Y`, `X` and `latest`; `X.Y.Z` never change
 tag to follow in `APP_IMAGE` (for example `ghcr.io/qaldak/cardkeeper:0.24` for patch updates, `:0` for the whole major version).
 
 Tools that update containers or report new images work with labels. [`docker-compose.labels.yml`](docker-compose.labels.yml)
-has them for [Watchtower](https://containrrr.dev/watchtower/) and [Diun](https://crazymax.dev/diun/) as examples; other tools
+has them for [Watchtower](https://github.com/nicholas-fedor/watchtower) (the maintained fork; `containrrr/watchtower` has had no release since 2023) and [Diun](https://crazymax.dev/diun/) as examples; other tools
 need other labels, which you can put in the same file. It is optional and only used if your `.env` (not versioned, so a
 `git pull` never conflicts) lists it; the comments in the file explain the labels and `DIUN_INCLUDE_TAGS`.
 
@@ -246,19 +246,29 @@ Branches are named `<type>/<short-name>` with the type spelled out (`feature/`, 
 `refactor/`, `perf/`, `style/`, `ci/`), for example `feature/manual-card-entry`; the abbreviation `feat/` is not used. The
 branch type matches the type of the pull request title (`feature/` goes with `feat:`, the other types are the same word).
 
-To start at `0.1.0` instead of semantic-release's default `1.0.0`, the release workflow tags the first commit as `v0.0.0`
-once (only if the repository has no version tag yet).
-
 One-time repository setup:
 
 - Secret `RELEASE_TOKEN`: a personal access token with `contents: write`, needed if the `main` branch is protected so the
   release commit can be pushed. Without it the workflow falls back to the default `GITHUB_TOKEN`.
 - Package visibility of `ghcr.io/qaldak/cardkeeper` (private by default) in the repository's package settings.
 
-[Dependabot](.github/dependabot.yml) checks weekly. Updates of production dependencies use the `chore:` prefix and
-therefore trigger a patch release (they change the image); development-only updates and the Docker/Compose/Actions updates
-use `build:` and do not. Prisma packages are grouped, and major bumps of Node.js, PostgreSQL and TypeScript are ignored on
-purpose (LTS only, a Postgres major needs a dump/restore, `vue-tsc` support).
+[Dependabot](.github/dependabot.yml) checks weekly. Updates that change the image use the `chore:` prefix and therefore
+trigger a patch release: production dependencies of `app/`, the Prisma CLI of the image in `app/migrate/` and the Node base
+image (`chore: docker:`). Development-only updates and the Compose and Actions updates use `build:` and do not. Prisma
+packages are grouped, and major bumps of Node.js, PostgreSQL and TypeScript are ignored on purpose (LTS only, a Postgres
+major needs a dump/restore, `vue-tsc` support). New npm and Actions versions are proposed only 3 days after their release;
+Docker updates and security updates don't wait.
+
+Supply chain rules ([ADR 0031](docs/adr/0031-known-vulnerabilities-and-supply-chain.md)):
+
+- The Node base image is pinned by tag and digest in `app/Dockerfile`, and all actions are pinned by commit SHA.
+- Install scripts of npm packages are switched off by `.npmrc` in `app/`, `app/migrate/`, the root and `chaos/`. After `npm ci` on a
+  host, run `npx prisma generate && npx nuxt prepare` in `app/` yourself. The only exception is the Prisma CLI of the
+  image: it is installed from `app/migrate/` with its scripts, and its version must equal `@prisma/client`
+  (when it doesn't, the image build stops).
+- Known vulnerabilities are closed by updates or by `overrides` with a version range. Overrides and the vulnerabilities
+  that stay open are listed in [`docs/known-vulnerabilities.md`](docs/known-vulnerabilities.md); a Dependabot pull request
+  that updates a listed parent re-checks its rows.
 
 ## Architecture and documentation
 
