@@ -1,3 +1,9 @@
+## [0.29.0](https://github.com/qaldak/cardkeeper/compare/v0.28.10...v0.29.0) (2026-12-18)
+
+### Features
+
+* add chaos tests and handle a database outage ([ffe85ae](https://github.com/qaldak/cardkeeper/commit/ffe85ae9d85c22cae9fdf70952968d17986d9539))
+
 ## [0.28.10](https://github.com/qaldak/cardkeeper/compare/v0.28.9...v0.28.10) (2026-12-17)
 
 ### Maintenance
