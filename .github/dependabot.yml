@@ -25,6 +25,22 @@ updates:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
 
+  # Container chaos tests (chaos/): development only, so updates do not trigger a release.
+  - package-ecosystem: "npm"
+    directory: "/chaos"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "build: npm-chaos"
+    groups:
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+
   # Release tooling (semantic-release) in the repository root.
   - package-ecosystem: "npm"
     directory: "/"

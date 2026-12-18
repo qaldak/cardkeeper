@@ -55,6 +55,14 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      # The chaos tests run in their own, not required workflow (chaos.yml); their code is checked here on every pull
+      # request, so an error in chaos/ cannot reach main unnoticed (decision D-23 of the change add-chaos-tests).
+      - name: Type check chaos tests
+        working-directory: chaos
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+
       - name: Unit and integration tests
         run: npm test
 

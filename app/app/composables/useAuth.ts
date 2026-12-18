@@ -1,5 +1,6 @@
 import type { SessionUserDto } from '#shared/types/api'
 import { OVERVIEW_QUERY_COOKIE } from '#shared/utils/overview-query'
+import { pageError, signsOut } from '#shared/utils/session'
 
 /** The HTTP status of a failed call, if it got an answer. */
 export const statusOf = (error: unknown): number | undefined =>
@@ -13,6 +14,11 @@ export function useAuth() {
   // The overview starts with the defaults again after a login or logout.
   const forgetOverview = () => { useCookie(OVERVIEW_QUERY_COOKIE).value = null }
 
+  /**
+   * Asks the server who is signed in. Only a 401 means "not signed in"; any other failure (the database is not reachable,
+   * no answer at all) keeps the user and is thrown as a page error with its code, so the error page shows the reason
+   * instead of the sign-in page (spec users-access → Pages lead to the sign-in without a login).
+   */
   async function load(force = false): Promise<SessionUserDto | null> {
     if (user.value !== undefined && !force) {
       return user.value
@@ -20,7 +26,10 @@ export function useAuth() {
     try {
       user.value = await requestFetch<SessionUserDto>('/api/auth/me')
     }
-    catch {
+    catch (error) {
+      if (!signsOut(statusOf(error))) {
+        throw createError({ ...pageError(error), fatal: true })
+      }
       user.value = null
     }
     return user.value

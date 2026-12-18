@@ -1,0 +1,68 @@
+name: Chaos tests
+
+# Container chaos tests (README §Tests, docs/adr/0028-chaos-tests-and-database-outage.md): the database goes away, the app
+# process is killed, the configuration is broken. Not a required check. It runs when a pull request is opened, reopened
+# or ready for review, when the label `chaos` is added, and by hand; never on every commit (decision D-04 of the change
+# add-chaos-tests). On amd64 and arm64 (the Raspberry Pi), 15 minutes at most per run (D-19).
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new run of the same pull request replaces a running one. Any other label also starts this workflow (and its job is
+# skipped by the condition below), so such an event gets a group of its own and never cancels a running chaos run.
+concurrency:
+  group: chaos-${{ github.event.pull_request.number || github.ref }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'chaos') && github.run_id || 'run' }}
+  cancel-in-progress: true
+
+jobs:
+  chaos:
+    name: Chaos tests (${{ matrix.arch }})
+    # A draft runs only when the label is added; any other label does not start a run.
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event.action == 'labeled' && github.event.label.name == 'chaos')
+      || (github.event.action != 'labeled' && !github.event.pull_request.draft)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      # The stack stays up after a failure, so the next step can show its logs; the last step removes it.
+      CHAOS_KEEP_STACK: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: chaos/package-lock.json
+
+      - name: Run the chaos tests
+        run: make chaos
+
+      - name: Show the logs of the chaos stack
+        if: failure()
+        run: |
+          docker ps -a --filter name=cardkeeper-chaos
+          docker logs cardkeeper-chaos_app || true
+          docker logs cardkeeper-chaos_db || true
+
+      - name: Remove the chaos stack
+        if: always()
+        run: |
+          docker compose -p cardkeeper-chaos --env-file chaos/chaos.env -f docker-compose.yml -f chaos/compose.chaos.yml down -v --remove-orphans || true
+          docker image rm cardkeeper-chaos:local || true

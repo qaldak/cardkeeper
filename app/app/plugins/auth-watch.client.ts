@@ -1,3 +1,5 @@
+import { signsOut } from '#shared/utils/session'
+
 // Another tab of the same browser can sign out (or the session can end: it expired, or the password was changed elsewhere)
 // while this page is still shown. When the page becomes visible again it asks whether the session is still valid, and leads
 // to the sign-in page, loaded afresh, if it is not. Only a clear "no" counts: a failed network call changes nothing.
@@ -14,7 +16,7 @@ export default defineNuxtPlugin(() => {
       await $fetch('/api/auth/me')
     }
     catch (error) {
-      if (statusOf(error) === 401) {
+      if (signsOut(statusOf(error))) {
         const next = location.pathname === '/' ? '' : `?next=${encodeURIComponent(location.pathname + location.search)}`
         clearNuxtData()
         clearNuxtState()

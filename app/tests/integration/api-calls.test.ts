@@ -40,4 +40,17 @@ describe.skipIf(!TEST_DATABASE_URL)('calls to the card databases', () => {
     expect(h.ygo.requestedImages).toHaveLength(1)
     expect(h.tcgdex.requestedImages).toHaveLength(1)
   })
+
+  // Network loss towards a card database (decision D-14 of add-chaos-tests): the search fails with 502
+  // `upstream_unreachable` and the other game is not affected.
+  it('reports a card database that refuses the connection as unreachable, for each game on its own', async () => {
+    h.ygo.network = 'offline'
+    await expect(h.services.cards.lookup('ygo', 'Dunkler')).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+    expect((await h.services.cards.lookup('pokemon', 'Furret')).length).toBeGreaterThan(0)
+
+    h.ygo.network = 'online'
+    h.tcgdex.network = 'offline'
+    await expect(h.services.cards.lookup('pokemon', 'Furret')).rejects.toMatchObject({ status: 502, code: 'upstream_unreachable' })
+    expect((await h.services.cards.lookup('ygo', 'Dunkler')).length).toBeGreaterThan(0)
+  })
 })

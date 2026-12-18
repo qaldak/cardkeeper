@@ -1,0 +1,10 @@
+# Overlay of docker-compose.yml for the chaos tests only (`make chaos`). It shortens the health check of the app, so the
+# status `unhealthy` is reached within seconds; the probe timeout stays 5 s as in the image (app/Dockerfile).
+services:
+  app:
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 2s
+      timeout: 5s
+      retries: 2
+      start_period: 90s
