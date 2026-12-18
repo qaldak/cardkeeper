@@ -9,7 +9,7 @@ The project has no test level for workflow conditions (no `act`, no `actionlint`
 | development-release → Chaos tests → Pull request opened | manual | M-1, M-7 | a person's pull request runs; a Dependabot update that is not skipped runs | D-01, D-05 | planned |
 | development-release → Chaos tests → Later commit | manual | M-2 | a push to the open pull request starts no chaos run | (unchanged) | planned |
 | development-release → Chaos tests → Label | manual | M-3, M-9 | label `chaos` runs; another label gives a skipped run and does not cancel a running one | D-05, D-10 | planned |
-| development-release → Chaos tests → Failure does not block | manual | M-4 | the chaos check is not required; a skipped run reports as passed | (ADR 0018) | planned |
+| development-release → Chaos tests → Failure does not block | manual | M-4 | the chaos check is not required; a skipped run reports as passed | (ADR 0018) | passing |
 | development-release → Chaos tests → Installation next to it | none (unchanged) | `chaos/tests/unit/guard.test.ts`, `make chaos` | the change does not touch the chaos package or its stack; covered by the existing tests | (unchanged) | planned |
 | development-release → Chaos runs for dependency updates → Development tooling | manual | M-5 | a `build: npm-dev:` Dependabot pull request: chaos job skipped | D-01, D-08, D-13 | planned |
 | development-release → Chaos runs for dependency updates → Release tooling | manual | M-5 | a `build: release-tooling:` Dependabot pull request: chaos job skipped | D-01, D-08 | planned |
@@ -17,7 +17,7 @@ The project has no test level for workflow conditions (no `act`, no `actionlint`
 | development-release → Chaos runs for dependency updates → Icons and fonts | manual | M-6 | a branch `dependabot/npm_and_yarn/app/iconify-json/…` or `…/fontsource/…` titled `chore: npm:`: chaos job skipped | D-02 | planned |
 | development-release → Chaos runs for dependency updates → Runtime update | manual | M-7 | `chore: npm:` (other package), `build: npm-chaos:`, `build: docker:`, `build: compose:`: chaos runs on both architectures | D-01, D-08 (`npm-chaos` not matched by `npm-dev`) | planned |
 | development-release → Chaos runs for dependency updates → Prisma | manual | M-8 | a Dependabot branch containing `prisma` runs, also when titled `build: npm-dev:` | D-07 | planned |
-| development-release → Chaos runs for dependency updates → Pull request of a person | manual | M-1 | this pull request (author not Dependabot) runs on open although its title/branch are not on the list | D-05 | planned |
+| development-release → Chaos runs for dependency updates → Pull request of a person | manual | M-1 | this pull request (author not Dependabot) runs on open although its title/branch are not on the list | D-05 | passing |
 | development-release → Chaos runs for dependency updates → Label on a skipped update | manual | M-9 | label `chaos` on a skipped Dependabot pull request runs both architectures | D-05 | planned |
 
 ## Existing tests that change
@@ -39,10 +39,10 @@ The job condition in `chaos.yml` is compared by eye with `design.md` (Decision 1
 
 | Check | Steps | Expected | Done |
 |---|---|---|---|
-| M-1 Person's pull request | open the pull request of this change | chaos runs on amd64 and arm64 | no |
+| M-1 Person's pull request | open the pull request of this change | chaos runs on amd64 and arm64 | yes, 2026-12-18 |
 | M-2 Later commit | push a further commit to it | no new chaos run | no |
-| M-3 Labels | set label `chaos`; while it runs, set another label | `chaos` starts a run; the other label gives a skipped run, the running one goes on | no |
-| M-4 Not blocking | look at the merge box of the pull request | chaos is not among the required checks; merge possible after the three required checks | no |
+| M-3 Labels | set label `chaos`; while it runs, set another label | `chaos` starts a run; the other label gives a skipped run, the running one goes on | yes, 2026-12-18 |
+| M-4 Not blocking | look at the merge box of the pull request | chaos is not among the required checks; merge possible after the three required checks | yes, 2026-12-18 |
 | M-5 Tooling skipped | after the merge, on the next weekly Dependabot pull requests with `build: npm-dev:`, `build: release-tooling:` and a branch `dependabot/github_actions/` | the job "Chaos tests" of each is skipped | no |
 | M-6 Icons and fonts skipped | the next Dependabot pull request for `@iconify-json/*` or `@fontsource/*` | job skipped | no |
 | M-7 Runtime runs | the next Dependabot pull request with `chore: npm:` for another package, and any of `build: npm-chaos:`, `build: docker:`, `build: compose:` | chaos runs on both architectures | no |
