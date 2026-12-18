@@ -7,6 +7,8 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
+      # The chaos workflow skips "build: npm-dev:" updates and the icon and font branches, and runs "chore: npm:"
+      # (.github/workflows/chaos.yml, docs/adr/0030-chaos-runs-for-dependabot-updates.md); keep both in step.
       prefix: "chore: npm"
       prefix-development: "build: npm-dev"
     groups:
@@ -47,6 +49,7 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
+      # The chaos workflow skips this prefix (ADR 0030); keep .github/workflows/chaos.yml in step.
       prefix: "build: release-tooling"
     ignore:
       # v10 needs conventional-changelog-writer 9+, which @semantic-release/release-notes-generator 14
@@ -80,5 +83,6 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # The chaos workflow skips these updates by their branch dependabot/github_actions/ (ADR 0030).
     commit-message:
       prefix: "build"
