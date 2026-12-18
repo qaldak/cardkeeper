@@ -1,3 +1,9 @@
+## [0.29.3](https://github.com/qaldak/cardkeeper/compare/v0.29.2...v0.29.3) (2026-12-18)
+
+### Maintenance
+
+* npm: Bump vue-router from 5.7.0 to 5.7.1 in /app ([74299c9](https://github.com/qaldak/cardkeeper/commit/74299c96d30ccdf00c3cbe9fd968eb512c180555))
+
 ## [0.29.2](https://github.com/qaldak/cardkeeper/compare/v0.29.1...v0.29.2) (2026-12-18)
 
 ### Maintenance
