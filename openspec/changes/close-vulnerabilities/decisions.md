@@ -362,6 +362,18 @@ Every decision of this change, with its origin and what it affects. Significant 
   - ADRs and earlier decisions: D-22 refined
   - Tests: manual checks M-5, M-6
 
+## D-31: The runtime image contains no npm, npx or corepack
+
+- **Status:** accepted
+- **Date:** 2026-12-18
+- **Origin:** user decision (2026-12-18, answer to F-31 in phase 6)
+- **Decision:** The runtime stage of `app/Dockerfile` removes `/usr/local/lib/node_modules/npm`, `/usr/local/lib/node_modules/corepack`, `/usr/local/bin/npm`, `/usr/local/bin/npx` and `/usr/local/bin/corepack` in the same step as, and after, the install of `/opt/migrate`. The base, dev, deps and build stages keep them. `.github/tests/supply-chain.test.mjs` checks it.
+- **Rejected alternatives:** recording the bundled npm packages as accepted until a new base image brings an npm with `tar` 8.
+- **Affects:**
+  - Requirements: `security` → Known vulnerabilities are closed where possible: new scenario
+  - ADRs and earlier decisions: ADR 0031 extended
+  - Tests: S (new rule); Docker job (both migration runs), chaos run, image scan (M-2 again)
+
 ## Revised earlier decisions
 
 | Earlier requirement or decision | Revised by | Reason | How it is documented |

@@ -55,6 +55,8 @@ English rendering (for reference only; the German text above is the source): vul
 | F-28 | test | non-blocking | D-04 leaves the image scanner to the test plan; a scanner is itself third-party software, and handing it the Docker socket gives it control of the host | decisions.md D-04 | resolved → D-28 |
 | F-29 | gap | non-blocking | The requirement "Release token only for the release step" speaks of the release workflow; design Decision 8 names only the checkout of the release job, while the checkout of the docker job keeps its token in the git configuration too | delta spec `development-release`; .github/workflows/release.yml:81; design.md Decision 8 | resolved: the spec text applies, both checkouts of `release.yml` get `persist-credentials: false` (design Decision 8 adjusted) |
 | F-30 | gap | non-blocking | GitHub starts a `workflow_dispatch` workflow only when the file is on the default branch; `release-dry-run.yml` exists only on the change branch, so the dry run of D-22 could not be started | GitHub docs, events that trigger workflows (`workflow_dispatch`); .github/workflows/release-dry-run.yml | resolved → D-30 |
+| F-31 | gap | non-blocking | The image scan (M-2) finds `tar` 7.5.22 (21 high, 1 moderate), `glob` 13.0.6 and `minimatch` 10.2.5 in the image: the packages bundled in npm (inferred: the npm of the Node base image, since `npm audit` of `app/migrate/` finds none). Nothing in the runtime image runs npm (`docker-entrypoint.sh` calls `node` and `./node_modules/.bin/prisma`, the health check `wget`) | Grype scan 2026-12-18 (user, local); app/docker-entrypoint.sh; app/Dockerfile (HEALTHCHECK) | resolved → D-31 |
+| F-32 | gap | non-blocking | The image scan finds `busybox`, `busybox-binsh` and `ssl_client` 1.38.0-r9 of the base image: CVE-2026-124747, CVE-2026-38755, CVE-2026-38753 (high) and CVE-2025-60876 (medium), fixed in r10 to r13. The pinned digest is the current `node:24-alpine` of 2026-12-18 | Grype scan 2026-12-18 (user, local); app/Dockerfile | resolved by D-20: recorded in `docs/known-vulnerabilities.md`, closed by the next base image digest, no `apk upgrade` |
 
 ## Questions and answers
 
@@ -150,3 +152,5 @@ Findings F-15 to F-25 from the second challenger run (decisions D-01 to D-13 che
 ### Phase 6 (2026-12-18)
 
 - **F-30:** the dry-run workflow cannot be started by `workflow_dispatch` from the change branch. The user asked on 2026-12-18 to carry out the needed work ("Bitte ausführen"); the fix proposed to them before (a push trigger limited to the change branch) is applied. → D-30
+- **Q (F-31):** What happens to the npm of the base image in the runtime image? Options: remove npm, npx and corepack in the runtime stage after the install of `/opt/migrate` (recommended); record the findings as accepted.
+  **A:** Remove npm. → D-31

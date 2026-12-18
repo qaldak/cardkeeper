@@ -2,7 +2,7 @@
 
 ### Requirement: Known vulnerabilities are closed where possible
 The system SHALL close a known vulnerability in its npm dependencies or in the OS packages of the image by an update, by an override with a version range that passes CI, or by a newer base image digest; Prisma and Nuxt SHALL NOT be downgraded for it.
-Source: User instruction 2026-12-18; decisions D-01, D-02, D-20 of close-vulnerabilities | Origin: user requirement
+Source: User instruction 2026-12-18; decisions D-01, D-02, D-20, D-31 of close-vulnerabilities | Origin: user requirement
 
 #### Scenario: Transitive package without a fixed parent
 - GIVEN a transitive package with a known vulnerability whose parent accepts only vulnerable versions, and a fixed version exists
@@ -14,6 +14,12 @@ Source: User instruction 2026-12-18; decisions D-01, D-02, D-20 of close-vulnera
 - GIVEN `npm audit` offers only a downgrade of Prisma or Nuxt as the fix
 - WHEN the vulnerability is handled
 - THEN Prisma and Nuxt keep their versions and the vulnerability is recorded
+
+#### Scenario: Package manager of the base image
+- GIVEN the npm of the Node base image carries known vulnerabilities in its bundled packages
+- WHEN the runtime image is built
+- THEN it contains no npm, npx or corepack
+- AND the migrations still run at the start of the container
 
 #### Scenario: OS package of the image
 - GIVEN an Alpine package of the image has a known vulnerability

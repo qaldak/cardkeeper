@@ -13,6 +13,7 @@ Tests first: the scenarios are checked by CI jobs, by a check step in the Docker
 - [x] 2.1 Create `app/migrate/package.json` (only `prisma`, same exact version as `@prisma/client`) and its lockfile; add `**/node_modules` to `app/.dockerignore` (D-05, D-17)
 - [x] 2.2 Runtime stage: `app/migrate/check-version.mjs` (D-27), then `npm ci --omit=dev --no-audit --no-fund --ignore-scripts=false` in `/opt/migrate` from `app/migrate/` (D-05, D-17, D-18)
 - [x] 2.3 Remove `ARG NODE_VERSION`; pin both `FROM` lines to `node:24-alpine@sha256:<index digest>` (D-06, D-14)
+- [x] 2.4 Runtime stage: remove npm, npx and corepack after the install of `/opt/migrate`; rule in S (D-31)
 
 ## 3. Dependencies
 
@@ -49,7 +50,7 @@ Tests first: the scenarios are checked by CI jobs, by a check step in the Docker
 
 ## 7. Checks
 
-- [ ] 7.1 Run `make lint`, `make typecheck`, `make test`, and `openspec validate close-vulnerabilities --strict` plus `openspec validate --specs --strict`
+- [x] 7.1 Run `make lint`, `make typecheck`, `make test`, and `openspec validate close-vulnerabilities --strict` plus `openspec validate --specs --strict`
 - [ ] 7.2 Push the branch, run the required CI, the chaos run and the dry run workflow; do the manual checks; record the results in `test-plan.md`
 - [ ] 7.3 Remove `.github/workflows/release-dry-run.yml` in the last commit before the merge (D-22)
 

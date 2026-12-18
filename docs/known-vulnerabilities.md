@@ -19,4 +19,12 @@ Advisories are the GitHub advisory IDs reported by `npm audit` on 2026-12-18.
 
 `npm audit` in the root also lists `npm`, `@semantic-release/npm`, `semantic-release`, the `@semantic-release/github` nested in it, `@npmcli/arborist`, `@npmcli/map-workspaces`, `@tufjs/models`, `tuf-js`, `ignore-walk`, `libnpmdiff`, `libnpmexec`, `libnpmfund` and `libnpmpack`. None of them has an advisory of its own: each is listed only because it contains one of the three bundled packages above.
 
-OS packages of the image: see the result of the image scan in `openspec/changes/close-vulnerabilities/test-plan.md` (M-2). A high or critical finding without a fix in the current base image digest gets a row here.
+The image scan with Grype on 2026-12-18 also found the packages bundled in the npm of the Node base image (`tar` 7.5.22, `glob` 13.0.6, `minimatch` 10.2.5, the advisories of the rows above). The runtime stage removes npm, npx and corepack, so they are no longer in the image (decision D-31).
+
+### OS packages of the image
+
+The Alpine packages come with the Node base image. They are closed by a newer digest of `node:24-alpine` (a `chore: docker:` pull request of Dependabot), never by `apk upgrade` in the Dockerfile (D-20).
+
+| Package | Advisory | Parent | Reachable in the image | Date | Way out |
+|---|---|---|---|---|---|
+| `busybox`, `busybox-binsh`, `ssl_client` 1.38.0-r9 (accepted) | CVE-2026-124747 (high, fixed in r12), CVE-2026-38755 (high, r13), CVE-2026-38753 (high, r10), CVE-2025-60876 (medium, r11) | `node:24-alpine@sha256:deb5d667…eba6f`, the current digest on 2026-12-18 | yes: `/bin/sh` runs `docker-entrypoint.sh`, and `wget` the health check | 2026-12-18 | the first docker digest pull request whose image has busybox 1.38.0-r13 or later; check it with an image scan |

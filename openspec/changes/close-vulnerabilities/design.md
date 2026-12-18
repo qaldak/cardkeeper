@@ -47,6 +47,7 @@ See `proposal.md` (Why) and `challenge.md` (Context read) for the audit state of
    - The runtime stage copies both files into `/opt/migrate` and runs `npm ci --omit=dev --no-audit --no-fund --ignore-scripts=false`. The flag says that the install scripts run here on purpose.
    - Before the install, the script `app/migrate/check-version.mjs` compares the `prisma` version of `app/migrate/package-lock.json` with `@prisma/client` of `app/package.json` and exits non-zero with both versions in the message, also when one is missing (D-27).
    - `app/.dockerignore` gets `**/node_modules`.
+   - After the install, the same step removes npm, npx and corepack of the base image from the runtime image (D-31).
 
    Rejected: copying the CLI from the build stage (F-04).
 4. **Base image (D-06, D-14).**

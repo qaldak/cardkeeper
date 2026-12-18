@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-12-18
-- **Origin:** User requirement (User instruction 2026-12-18, verbatim: "Vulnerabilities im Repo sollen möglichst geschlossen und behoben werden. Das Repo soll so sicher wie möglich und schädliche oder unsichere Software vermieden werden."). The choices below are user decisions D-01 to D-29 of the change `close-vulnerabilities`, recorded in `openspec/changes/close-vulnerabilities/decisions.md`; D-09, D-14 and D-15 are derived.
+- **Origin:** User requirement (User instruction 2026-12-18, verbatim: "Vulnerabilities im Repo sollen möglichst geschlossen und behoben werden. Das Repo soll so sicher wie möglich und schädliche oder unsichere Software vermieden werden."). The choices below are user decisions D-01 to D-31 of the change `close-vulnerabilities`, recorded in `openspec/changes/close-vulnerabilities/decisions.md`; D-09, D-14 and D-15 are derived.
 - **Specs:** [`security`](../../openspec/specs/security/spec.md), [`development-release`](../../openspec/specs/development-release/spec.md)
 - **Extends:** [ADR 0015](0015-semantic-release-and-versions.md) (Dockerfile updates now release a patch) and [ADR 0030](0030-chaos-runs-for-dependabot-updates.md) (prefix `chore: docker:`, Prisma CLI of the image from `app/migrate/`). Both stay accepted.
 
@@ -34,6 +34,7 @@ On 2026-10-21 the user decided that the review point "scans" is not implemented 
 - **Migration tooling (D-05, D-17, D-18):**
   - The Prisma CLI of the image is installed with `npm ci` from `app/migrate/` and its lockfile. Its install scripts run, as the one exception.
   - The image build fails when its Prisma version differs from `@prisma/client` of `app/` (script `app/migrate/check-version.mjs`, D-27).
+  - The runtime image contains no npm, npx or corepack: they are removed after this install (D-31). Nothing at runtime uses them, and the packages bundled in npm had known vulnerabilities.
 - **Base image (D-06, D-14, D-19):**
   - Both `FROM` lines name `node:24-alpine` by tag and the same multi-arch index digest.
   - Dockerfile updates carry `chore: docker:` and release a patch, weekly and without cooldown.

@@ -67,6 +67,29 @@ export function dockerfileProblems(text) {
   return problems
 }
 
+/** D-31: the runtime stage removes npm, npx and corepack after the install of /opt/migrate. */
+export function runtimePackageManagerProblems(text) {
+  const lines = text.split('\n')
+  const runtime = lines.findIndex((line) => /^FROM\s+\S+\s+AS\s+runtime\b/i.test(line))
+  if (runtime < 0) return ['no runtime stage']
+  const next = lines.findIndex((line, index) => index > runtime && /^FROM\s/i.test(line))
+  // One shell command per entry: continuation lines joined, then split at "&&" and ";".
+  const commands = lines
+    .slice(runtime, next < 0 ? undefined : next)
+    .join('\n')
+    .replace(/\\\n\s*/g, ' ')
+    .split(/&&|;|\n/)
+    .map((command) => command.replace(/^\s*RUN\s+/, '').trim())
+  const install = commands.findIndex((command) => command.includes('--ignore-scripts=false'))
+  const problems = []
+  for (const path of ['/usr/local/lib/node_modules/npm', '/usr/local/lib/node_modules/corepack', '/usr/local/bin/npm', '/usr/local/bin/npx', '/usr/local/bin/corepack']) {
+    const at = commands.findIndex((command) => command.startsWith('rm -rf ') && command.split(/\s+/).includes(path))
+    if (at < 0) problems.push(`runtime stage does not remove ${path}`)
+    else if (at < install) problems.push(`${path} is removed before the install of /opt/migrate`)
+  }
+  return problems
+}
+
 /** Splits dependabot.yml into its update entries, keyed by "ecosystem directory". */
 export function dependabotEntries(text) {
   const entries = new Map()
@@ -240,6 +263,18 @@ describe('rules on examples', () => {
     assert.ok(dockerfileProblems(good.replace('WORKDIR /opt/migrate\n', '')).length > 0)
   })
 
+  it('finds a runtime stage that keeps npm', () => {
+    const good = [
+      'FROM base AS runtime',
+      'RUN npm ci --ignore-scripts=false \\',
+      '    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \\',
+      '        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack',
+    ].join('\n')
+    assert.deepEqual(runtimePackageManagerProblems(good), [])
+    assert.deepEqual(runtimePackageManagerProblems(good.replace(' /usr/local/bin/npx', '')), ['runtime stage does not remove /usr/local/bin/npx'])
+    assert.ok(runtimePackageManagerProblems('FROM base AS dev\nRUN rm -rf /usr/local/bin/npm').length > 0)
+  })
+
   it('finds a missing cooldown and a wrong prefix', () => {
     const text = [
       'updates:',
@@ -330,6 +365,10 @@ describe('the repository', () => {
 
   it('pins the base image of app/Dockerfile by tag and one digest', () => {
     assert.deepEqual(dockerfileProblems(read('app/Dockerfile')), [])
+  })
+
+  it('removes npm, npx and corepack from the runtime image', () => {
+    assert.deepEqual(runtimePackageManagerProblems(read('app/Dockerfile')), [])
   })
 
   it('keeps postgres of docker-compose.yml on its tag', () => {

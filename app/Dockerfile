@@ -64,6 +64,8 @@ ENV NODE_ENV=production \
 # version differs from @prisma/client of the app. Its install scripts (schema engine for the target
 # platform) run on purpose: the one exception to the switched-off install scripts.
 # The npm cache of the install (about 300 MB) is removed in the same step, so it never reaches a layer.
+# npm, npx and corepack of the base image are removed afterwards: nothing in the runtime image uses them, and the
+# packages bundled in npm carry known vulnerabilities (ADR 0031, docs/known-vulnerabilities.md).
 # The directory stays owned by root and read-only for `node`: `prisma migrate deploy` only reads it
 # (it writes to ~/.cache and ~/.config of `node`), and a `chown -R` would copy it into another layer.
 WORKDIR /opt/migrate
@@ -71,7 +73,9 @@ COPY migrate/package.json migrate/package-lock.json migrate/check-version.mjs ./
 COPY package.json /tmp/app-package.json
 RUN node check-version.mjs package-lock.json /tmp/app-package.json \
     && npm ci --omit=dev --no-audit --no-fund --ignore-scripts=false \
-    && rm -rf /tmp/app-package.json /root/.npm
+    && rm -rf /tmp/app-package.json /root/.npm \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 COPY prisma ./prisma
 COPY prisma.config.ts ./
 
