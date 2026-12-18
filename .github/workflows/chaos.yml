@@ -3,7 +3,9 @@ name: Chaos tests
 # Container chaos tests (README §Tests, docs/adr/0028-chaos-tests-and-database-outage.md): the database goes away, the app
 # process is killed, the configuration is broken. Not a required check. It runs when a pull request is opened, reopened
 # or ready for review, when the label `chaos` is added, and by hand; never on every commit (decision D-04 of the change
-# add-chaos-tests). On amd64 and arm64 (the Raspberry Pi), 15 minutes at most per run (D-19).
+# add-chaos-tests). Dependabot updates of tooling, Actions, icons and fonts are skipped unless the label is added
+# (docs/adr/0030-chaos-runs-for-dependabot-updates.md). On amd64 and arm64 (the Raspberry Pi), 15 minutes at most per
+# run (D-19).
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, labeled]
@@ -14,6 +16,8 @@ permissions:
 
 # A new run of the same pull request replaces a running one. Any other label also starts this workflow (and its job is
 # skipped by the condition below), so such an event gets a group of its own and never cancels a running chaos run.
+# A reopened Dependabot pull request that is skipped (ADR 0030) does share the group and can cancel a run started by the
+# label; add the label again after a reopen (D-10 of limit-chaos-runs-for-dependabot).
 concurrency:
   group: chaos-${{ github.event.pull_request.number || github.ref }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'chaos') && github.run_id || 'run' }}
   cancel-in-progress: true
@@ -21,11 +25,21 @@ concurrency:
 jobs:
   chaos:
     name: Chaos tests (${{ matrix.arch }})
-    # A draft runs only when the label is added; any other label does not start a run.
+    # A draft runs only when the label is added; any other label does not start a run. A pull request opened by Dependabot
+    # is skipped when it updates development or release tooling, GitHub Actions, icons or fonts, unless its branch names
+    # Prisma (ADR 0030; decisions D-01, D-02, D-05 to D-07 of limit-chaos-runs-for-dependabot). The title prefixes are
+    # those of .github/dependabot.yml, with their colon, so `build: npm-chaos:` still runs; keep both files in step.
     if: >-
       github.event_name == 'workflow_dispatch'
       || (github.event.action == 'labeled' && github.event.label.name == 'chaos')
-      || (github.event.action != 'labeled' && !github.event.pull_request.draft)
+      || (github.event.action != 'labeled' && !github.event.pull_request.draft
+          && !(github.event.pull_request.user.login == 'dependabot[bot]'
+               && !contains(github.head_ref, 'prisma')
+               && (startsWith(github.event.pull_request.title, 'build: npm-dev:')
+                   || startsWith(github.event.pull_request.title, 'build: release-tooling:')
+                   || startsWith(github.head_ref, 'dependabot/github_actions/')
+                   || startsWith(github.head_ref, 'dependabot/npm_and_yarn/app/iconify-json/')
+                   || startsWith(github.head_ref, 'dependabot/npm_and_yarn/app/fontsource/'))))
     strategy:
       fail-fast: false
       matrix:
