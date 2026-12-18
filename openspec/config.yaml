@@ -27,7 +27,8 @@ context: |
   Documentation of the decisions and their origin:
   - Overview (C4: context, containers, building blocks, flows): docs/ARCHITECTURE.md
   - Working rules for Claude Code (keep spec and code in step): CLAUDE.md
-  - Architecture decisions: docs/adr/ (ADR 0001–0026)
+  - Delivery harness for new functions (challenge, decisions, test plan, approval): harness/, ADR 0029
+  - Architecture decisions: docs/adr/ (ADR 0001–0029)
   - Requirements: openspec/specs/<domain>/spec.md; every requirement names source and origin
 
 rules:

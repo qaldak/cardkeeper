@@ -1,0 +1,10 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "harness",
+  "version": "0.1.0",
+  "description": "Delivery harness: challenges a new requirement against the existing requirements and decisions, documents decisions and the test plan, and only then lets the implementation start.",
+  "author": {
+    "name": "qaldak"
+  },
+  "keywords": ["requirements", "openspec", "adr", "test-plan", "verification"]
+}

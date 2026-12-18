@@ -1,0 +1,17 @@
+{
+  "description": "Phase gate: blocks file edits outside openspec/ and docs/adr/ while the change on the current branch is not yet approved for implementation.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks-handlers/phase-gate.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
