@@ -54,6 +54,7 @@ English rendering (for reference only; the German text above is the source): vul
 | F-27 | test | non-blocking | The project has no test level for repository configuration (workflows, Dependabot, Dockerfile, `.npmrc`); the last change checked such rules by hand. The only `node:test` files are the phase gate tests, run in the required job. The D-17 check as an inline `node -e` can only be proven by a Docker build | .github/workflows/tests.yml (step "Harness phase gate tests"); `openspec/changes/archive/2026-12-18-limit-chaos-runs-for-dependabot/test-plan.md`; design.md Decision 3 | resolved → D-26, D-27 |
 | F-28 | test | non-blocking | D-04 leaves the image scanner to the test plan; a scanner is itself third-party software, and handing it the Docker socket gives it control of the host | decisions.md D-04 | resolved → D-28 |
 | F-29 | gap | non-blocking | The requirement "Release token only for the release step" speaks of the release workflow; design Decision 8 names only the checkout of the release job, while the checkout of the docker job keeps its token in the git configuration too | delta spec `development-release`; .github/workflows/release.yml:81; design.md Decision 8 | resolved: the spec text applies, both checkouts of `release.yml` get `persist-credentials: false` (design Decision 8 adjusted) |
+| F-30 | gap | non-blocking | GitHub starts a `workflow_dispatch` workflow only when the file is on the default branch; `release-dry-run.yml` exists only on the change branch, so the dry run of D-22 could not be started | GitHub docs, events that trigger workflows (`workflow_dispatch`); .github/workflows/release-dry-run.yml | resolved → D-30 |
 
 ## Questions and answers
 
@@ -145,3 +146,7 @@ Findings F-15 to F-25 from the second challenger run (decisions D-01 to D-13 che
   **A:** Grype without the socket. → D-28
 - **Q (F-26):** How does the SHA rule treat the local reusable workflow? Options: exempt `./` paths, the requirement speaks of actions from another repository (recommended); no exemption, inline `tests.yml` into `release.yml`.
   **A:** Exempt `./` paths. → D-29
+
+### Phase 6 (2026-12-18)
+
+- **F-30:** the dry-run workflow cannot be started by `workflow_dispatch` from the change branch. The user asked on 2026-12-18 to carry out the needed work ("Bitte ausführen"); the fix proposed to them before (a push trigger limited to the change branch) is applied. → D-30

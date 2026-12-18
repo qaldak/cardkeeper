@@ -67,7 +67,7 @@ See `proposal.md` (Why) and `challenge.md` (Context read) for the audit state of
    - Both `actions/checkout` steps of `release.yml` (release and docker job) get `persist-credentials: false` (F-29). The token stays as the checkout `token:` only for fetching, and is given as `GITHUB_TOKEN` to the semantic-release step only. semantic-release builds its own authenticated push URL from that variable (to be proven by the dry run, D-22).
    - `npm ci` in the root is covered by `.npmrc`.
    - The step "Bootstrap version tag" and its README paragraph are removed.
-9. **Dry run (D-22).** A temporary `.github/workflows/release-dry-run.yml` (`workflow_dispatch`) on this branch has two jobs:
+9. **Dry run (D-22, D-30).** A temporary `.github/workflows/release-dry-run.yml` (`workflow_dispatch`, and a push to this branch, D-30) on this branch has two jobs:
    - **release:** the release job with the new settings and `npx semantic-release --dry-run --no-ci --branches fix/close-vulnerabilities`, GITHUB_TOKEN only.
    - **docker:** the docker build of the release job with `push: false` for amd64 and arm64.
 

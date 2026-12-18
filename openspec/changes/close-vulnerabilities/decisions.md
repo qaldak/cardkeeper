@@ -350,6 +350,18 @@ Every decision of this change, with its origin and what it affects. Significant 
   - ADRs and earlier decisions: D-08 refined
   - Tests: `.github/tests/supply-chain.test.mjs` skips `./` references
 
+## D-30: The dry run starts on a push to the change branch
+
+- **Status:** accepted
+- **Date:** 2026-12-18
+- **Origin:** user decision (2026-12-18, instruction to carry out the proposed fix of F-30); refines D-22
+- **Decision:** `release-dry-run.yml` keeps `workflow_dispatch` and is also started by a push to `fix/close-vulnerabilities`, because GitHub offers `workflow_dispatch` only for workflows on the default branch. What it checks does not change; it is still removed before the merge.
+- **Rejected alternatives:** a `pull_request` trigger (would run on every pull request push of other branches too, until removed).
+- **Affects:**
+  - Requirements: none
+  - ADRs and earlier decisions: D-22 refined
+  - Tests: manual checks M-5, M-6
+
 ## Revised earlier decisions
 
 | Earlier requirement or decision | Revised by | Reason | How it is documented |

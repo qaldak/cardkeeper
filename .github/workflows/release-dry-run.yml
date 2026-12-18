@@ -3,8 +3,13 @@ name: Release dry run (temporary)
 # TEMPORARY: proves the release settings of the change close-vulnerabilities before the merge (decision D-22, manual
 # checks M-5 and M-6 of its test-plan.md). Removed in the last commit before the merge.
 
+# GitHub starts a workflow_dispatch workflow only when the file is on the default branch, so a push to the change
+# branch starts it (decision D-30 of close-vulnerabilities).
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/close-vulnerabilities
 
 permissions:
   contents: read
