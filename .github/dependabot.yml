@@ -29,6 +29,12 @@ updates:
       # vue-tsc needs to support a new TypeScript major first.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
+      # Prisma 8 is a new ORM with its own client (no `prisma generate`, no @prisma/client 8); the migration is its own
+      # project (issue #143). Keep in step with /app/migrate.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
 
   # Migration tooling of the runtime image (app/migrate/, only the Prisma CLI). It ships in the image, so it is
   # released as a patch. Its Prisma version must equal @prisma/client in /app: the image build stops when they
@@ -48,6 +54,12 @@ updates:
         patterns:
           - "prisma"
           - "@prisma/*"
+    ignore:
+      # Prisma majors wait for the migration to Prisma 8 (issue #143); keep in step with /app.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/*"
+        update-types: ["version-update:semver-major"]
 
   # Container chaos tests (chaos/): development only, so updates do not trigger a release.
   - package-ecosystem: "npm"

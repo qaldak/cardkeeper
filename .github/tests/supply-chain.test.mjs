@@ -130,6 +130,12 @@ export function dependabotProblems(text) {
   expect('npm /app/migrate', prismaGroup, 'no Prisma group')
   expect('npm /chaos', (e) => value(e, 'prefix') === 'build: npm-chaos', 'prefix is not "build: npm-chaos"')
   expect('npm /', (e) => value(e, 'prefix') === 'build: release-tooling', 'prefix is not "build: release-tooling"')
+  // Issue #143: Prisma majors wait for the migration to Prisma 8, in both entries.
+  const prismaMajorsIgnored = (entry) =>
+    ['prisma', '@prisma/\\*'].every((name) =>
+      new RegExp(`dependency-name:\\s*"${name}"\\s*\\n\\s+update-types:\\s*\\["version-update:semver-major"\\]`).test(entry.text))
+  expect('npm /app', prismaMajorsIgnored, 'Prisma majors are not ignored')
+  expect('npm /app/migrate', prismaMajorsIgnored, 'Prisma majors are not ignored')
   expect('docker /app', (e) => value(e, 'prefix') === 'chore: docker', 'prefix is not "chore: docker"')
   expect('docker /app', (e) => /dependency-name:\s*"node"\s*\n\s+update-types:\s*\["version-update:semver-major"\]/.test(e.text), 'Node majors are not ignored')
 
@@ -290,6 +296,7 @@ describe('rules on examples', () => {
     assert.ok(problems.includes('npm /app: no cooldown of 3 days'))
     assert.ok(problems.includes('docker /app: has a cooldown'))
     assert.ok(problems.includes('entry missing: npm /app/migrate'))
+    assert.ok(problems.includes('npm /app: Prisma majors are not ignored'))
   })
 
   it('finds kept credentials and the token in another step', () => {
