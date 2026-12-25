@@ -89,13 +89,18 @@ Source: User instruction 2026-10-04 10:57–14:41; README §Releases | Origin: d
 - THEN a patch release is created
 
 ### Requirement: Dependency updates
-The system SHALL run Dependabot weekly for npm (`app/`, root, `chaos/`), Dockerfile, Compose and Actions; production updates SHALL carry `chore:` (patch release), the others `build:` (no release), Prisma and Vitest are grouped, majors of Node, PostgreSQL and TypeScript are ignored.
-Source: README §Releases; code .github/dependabot.yml; User instruction 2026-12-17, decision D-23 of add-chaos-tests | Origin: user requirement
+The system SHALL run Dependabot weekly for npm (`app/`, root, `chaos/`), Dockerfile, Compose and Actions; production updates SHALL carry `chore:` (patch release), the others `build:` (no release), Prisma and Vitest are grouped, majors of Node, PostgreSQL, TypeScript and Prisma are ignored.
+Source: README §Releases; code .github/dependabot.yml; User instruction 2026-12-17, decision D-23 of add-chaos-tests; User instruction 2026-12-25 (#142, #143) | Origin: user requirement
 
 #### Scenario: Dev update
 - GIVEN a dev dependency update
 - WHEN it is merged
 - THEN no release is created
+
+#### Scenario: Prisma major
+- GIVEN a new major version of `prisma` or `@prisma/client`
+- WHEN Dependabot checks `app/` or `app/migrate/`
+- THEN it opens no pull request for it
 
 #### Scenario: Chaos package
 - GIVEN a new Vitest version
