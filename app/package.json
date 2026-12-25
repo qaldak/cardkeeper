@@ -23,7 +23,7 @@
   },
   "dependencies": {
     "@fontsource/ibm-plex-sans": "^5.3.1",
-    "@iconify-json/lucide": "^1.2.166",
+    "@iconify-json/lucide": "^1.2.169",
     "@internationalized/date": "^3.12.4",
     "@nuxt/ui": "^4.13.3",
     "@nuxtjs/i18n": "^10.8.0",
