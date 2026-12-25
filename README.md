@@ -255,9 +255,11 @@ One-time repository setup:
 
 [Dependabot](.github/dependabot.yml) checks weekly. Updates that change the image use the `chore:` prefix and therefore
 trigger a patch release: production dependencies of `app/`, the Prisma CLI of the image in `app/migrate/` and the Node base
-image (`chore: docker:`). Development-only updates and the Compose and Actions updates use `build:` and do not. Prisma
-packages are grouped, and major bumps of Node.js, PostgreSQL and TypeScript are ignored on purpose (LTS only, a Postgres
-major needs a dump/restore, `vue-tsc` support). New npm and Actions versions are proposed only 3 days after their release;
+image (`chore: docker:`). Development-only updates and the Compose and Actions updates use `build:` and do not. Minor
+and patch updates come as one pull request per group (`app/`: Prisma, Vitest, `runtime`, `dev`; release tooling; chaos
+tests; Actions), majors and security updates as single pull requests
+([ADR 0033](docs/adr/0033-grouped-dependabot-updates.md)). Major bumps of Node.js, PostgreSQL, TypeScript and Prisma are
+ignored on purpose (LTS only, a Postgres major needs a dump/restore, `vue-tsc` support, the Prisma 8 migration #143). New npm and Actions versions are proposed only 3 days after their release;
 Docker updates and security updates don't wait.
 
 Supply chain rules ([ADR 0031](docs/adr/0031-known-vulnerabilities-and-supply-chain.md)):

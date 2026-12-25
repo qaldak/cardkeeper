@@ -1,7 +1,7 @@
 # Development and Release Specification
 
 ## Purpose
-Development and publishing: local development in containers, tests, CI, automatic releases, dependency updates, license and working agreements of the user. Decisions: [ADR 0015](../../../docs/adr/0015-semantic-release-and-versions.md), [ADR 0016](../../../docs/adr/0016-multi-arch-image-native-build.md), [ADR 0017](../../../docs/adr/0017-license-polyform-noncommercial.md), [ADR 0018](../../../docs/adr/0018-main-branch-protection.md), [ADR 0024](../../../docs/adr/0024-english-for-code-and-docs.md), [ADR 0028](../../../docs/adr/0028-chaos-tests-and-database-outage.md), [ADR 0029](../../../docs/adr/0029-delivery-harness.md), [ADR 0030](../../../docs/adr/0030-chaos-runs-for-dependabot-updates.md), [ADR 0031](../../../docs/adr/0031-known-vulnerabilities-and-supply-chain.md), [ADR 0032](../../../docs/adr/0032-no-automatic-labels-and-path-filter-for-chaos-runs.md).
+Development and publishing: local development in containers, tests, CI, automatic releases, dependency updates, license and working agreements of the user. Decisions: [ADR 0015](../../../docs/adr/0015-semantic-release-and-versions.md), [ADR 0016](../../../docs/adr/0016-multi-arch-image-native-build.md), [ADR 0017](../../../docs/adr/0017-license-polyform-noncommercial.md), [ADR 0018](../../../docs/adr/0018-main-branch-protection.md), [ADR 0024](../../../docs/adr/0024-english-for-code-and-docs.md), [ADR 0028](../../../docs/adr/0028-chaos-tests-and-database-outage.md), [ADR 0029](../../../docs/adr/0029-delivery-harness.md), [ADR 0030](../../../docs/adr/0030-chaos-runs-for-dependabot-updates.md), [ADR 0031](../../../docs/adr/0031-known-vulnerabilities-and-supply-chain.md), [ADR 0032](../../../docs/adr/0032-no-automatic-labels-and-path-filter-for-chaos-runs.md), [ADR 0033](../../../docs/adr/0033-grouped-dependabot-updates.md).
 
 ## Requirements
 
@@ -106,6 +106,20 @@ Source: README §Releases; code .github/dependabot.yml; User instruction 2026-12
 - GIVEN a new Vitest version
 - WHEN Dependabot checks `chaos/`
 - THEN it opens a pull request with the prefix `build:`
+
+### Requirement: Grouped dependency updates
+Dependabot SHALL bundle the minor and patch version updates of each directory into one pull request per group (`app/`: Prisma, Vitest, `runtime`, `dev`; root: `release-tooling`; `chaos/`: Vitest, `chaos`; Actions: `actions`); major updates and security updates SHALL stay single pull requests.
+Source: User instruction 2026-12-25 (issue #155); `.github/dependabot.yml`; ADR 0033 | Origin: user requirement
+
+#### Scenario: Grouped minor and patch updates
+- GIVEN new minor or patch versions of several runtime dependencies of `app/`
+- WHEN Dependabot checks `app/` in its weekly run
+- THEN it opens one pull request titled `chore: npm: …` for the group `runtime`
+
+#### Scenario: Major or security update
+- GIVEN a new major version of a dependency that is not ignored, or a security update
+- WHEN Dependabot checks its directory
+- THEN it opens a pull request of its own for it
 
 ### Requirement: License
 The system SHALL be under the PolyForm Noncommercial License 1.0.0 (earlier versions under AGPL v3), without a contribution notice or CLA.
