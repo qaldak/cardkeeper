@@ -1,6 +1,9 @@
 version: 2
 # Every update entry sets `labels: []`: a label on a pull request starts a skipped run of the chaos workflow
 # (.github/workflows/chaos.yml, docs/adr/0032-no-automatic-labels-and-path-filter-for-chaos-runs.md).
+# Minor and patch version updates come as one pull request per group; a dependency goes to the first group it matches,
+# so the groups Prisma and Vitest stay first. Major updates and security updates stay single pull requests
+# (docs/adr/0033-grouped-dependabot-updates.md, issue #155).
 updates:
   # Application dependencies. Production dependency updates ship in the image, so they are
   # released as a patch ("chore" = patch); development-only updates do not trigger a release.
@@ -28,6 +31,18 @@ updates:
         patterns:
           - "vitest"
           - "@vitest/*"
+      # Everything else that ships in the image: one "chore: npm:" pull request a week, one patch release.
+      runtime:
+        dependency-type: "production"
+        update-types: ["minor", "patch"]
+        patterns:
+          - "*"
+      # Development tooling: one "build: npm-dev:" pull request a week, no release.
+      dev:
+        dependency-type: "development"
+        update-types: ["minor", "patch"]
+        patterns:
+          - "*"
     ignore:
       # vue-tsc needs to support a new TypeScript major first.
       - dependency-name: "typescript"
@@ -81,6 +96,10 @@ updates:
         patterns:
           - "vitest"
           - "@vitest/*"
+      chaos:
+        update-types: ["minor", "patch"]
+        patterns:
+          - "*"
     ignore:
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
@@ -97,6 +116,11 @@ updates:
     commit-message:
       # The chaos workflow skips this prefix (ADR 0030); keep .github/workflows/chaos.yml in step.
       prefix: "build: release-tooling"
+    groups:
+      release-tooling:
+        update-types: ["minor", "patch"]
+        patterns:
+          - "*"
     ignore:
       # v10 needs conventional-changelog-writer 9+, which @semantic-release/release-notes-generator 14
       # does not bundle. Revisit when release-notes-generator 15 is stable.
@@ -142,3 +166,8 @@ updates:
     # The chaos workflow skips these updates by their branch dependabot/github_actions/ (ADR 0030).
     commit-message:
       prefix: "build"
+    groups:
+      actions:
+        update-types: ["minor", "patch"]
+        patterns:
+          - "*"

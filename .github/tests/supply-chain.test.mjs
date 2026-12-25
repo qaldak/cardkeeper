@@ -134,6 +134,12 @@ export function dependabotProblems(text) {
   const prismaMajorsIgnored = (entry) =>
     ['prisma', '@prisma/\\*'].every((name) =>
       new RegExp(`dependency-name:\\s*"${name}"\\s*\\n\\s+update-types:\\s*\\["version-update:semver-major"\\]`).test(entry.text))
+  // Issue #155: minor and patch updates come in groups; Prisma and Vitest stay the first groups of /app.
+  const groupNames = (entry) => [...entry.text.matchAll(/^ {6}([\w-]+):\s*$/gm)].map((match) => match[1])
+  expect('npm /app', (e) => groupNames(e).join(',') === 'prisma,vitest,runtime,dev', 'groups are not prisma, vitest, runtime, dev')
+  for (const [key, group] of [['npm /', 'release-tooling'], ['npm /chaos', 'chaos'], ['github-actions /', 'actions']]) {
+    expect(key, (e) => groupNames(e).includes(group), `no group ${group}`)
+  }
   expect('npm /app', prismaMajorsIgnored, 'Prisma majors are not ignored')
   expect('npm /app/migrate', prismaMajorsIgnored, 'Prisma majors are not ignored')
   expect('docker /app', (e) => value(e, 'prefix') === 'chore: docker', 'prefix is not "chore: docker"')
