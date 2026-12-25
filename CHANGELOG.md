@@ -1,3 +1,13 @@
+## [0.29.7](https://github.com/qaldak/cardkeeper/compare/v0.29.6...v0.29.7) (2026-12-25)
+
+### Maintenance
+
+* npm: Bump @nuxt/ui from 4.13.2 to 4.13.3 in /app ([97b263a](https://github.com/qaldak/cardkeeper/commit/97b263a5b8db2679a3c0ca023e140e3eb69e1547))
+
+### Build
+
+* npm-dev: Bump vue-tsc from 3.4.1 to 3.4.3 in /app ([5c4603e](https://github.com/qaldak/cardkeeper/commit/5c4603ef137c5aff63068b048d4042a1d2d04354))
+
 ## [0.29.6](https://github.com/qaldak/cardkeeper/compare/v0.29.5...v0.29.6) (2026-12-18)
 
 ### Bug Fixes
