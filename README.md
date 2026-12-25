@@ -218,8 +218,9 @@ stops, pauses and restarts the database, kills the app process, and starts the i
 the answers and the automatic restart. It removes the stack, its volumes and its image at the end (`CHAOS_KEEP_STACK=1`
 keeps them). It is the only target that runs on the host: it needs Node 24 next to Docker and installs only the few
 packages of `chaos/`. It is meant for the developer machine, not for the production host. The workflow
-[`chaos.yml`](.github/workflows/chaos.yml) runs it on amd64 and arm64 when a pull request is opened, reopened or ready
-for review, when the label `chaos` is added, and by hand; it is not a required check. A Dependabot pull request for
+[`chaos.yml`](.github/workflows/chaos.yml) runs it on amd64 and arm64 when a pull request that changes the app, `chaos/`, the Compose
+file or the `Makefile` is opened, reopened or ready for review, when the label `chaos` is added, and by hand
+([ADR 0032](docs/adr/0032-no-automatic-labels-and-path-filter-for-chaos-runs.md)); it is not a required check. A Dependabot pull request for
 development or release tooling, GitHub Actions, icons or fonts skips it unless the label is added; a Prisma update
 always runs it ([ADR 0030](docs/adr/0030-chaos-runs-for-dependabot-updates.md)). Network loss towards the card
 databases, the exchange-rate service and the image hosts is tested with the fakes of the unit and integration tests.
