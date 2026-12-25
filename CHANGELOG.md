@@ -1,3 +1,9 @@
+## [0.29.8](https://github.com/qaldak/cardkeeper/compare/v0.29.7...v0.29.8) (2026-12-25)
+
+### Maintenance
+
+* npm: Bump @iconify-json/lucide from 1.2.166 to 1.2.169 in /app ([5733785](https://github.com/qaldak/cardkeeper/commit/5733785ee605c37004580f44623fbdefb0b1c76d))
+
 ## [0.29.7](https://github.com/qaldak/cardkeeper/compare/v0.29.6...v0.29.7) (2026-12-25)
 
 ### Maintenance
