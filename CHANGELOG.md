@@ -1,3 +1,19 @@
+## [0.29.10](https://github.com/qaldak/cardkeeper/compare/v0.29.9...v0.29.10) (2026-12-25)
+
+### Maintenance
+
+* ignore Prisma majors and override the vulnerable mysql2 ([46b9144](https://github.com/qaldak/cardkeeper/commit/46b9144bdaf5c155bff6a014e8cb022c4f7e4dc4)), closes [#142](https://github.com/qaldak/cardkeeper/issues/142), references [#139](https://github.com/qaldak/cardkeeper/issues/139) [#140](https://github.com/qaldak/cardkeeper/issues/140) [#143](https://github.com/qaldak/cardkeeper/issues/143)
+* npm: Bump vue from 3.5.47 to 3.5.48 in /app ([07531a5](https://github.com/qaldak/cardkeeper/commit/07531a5e7261c12535a478ef271e0d1010019d64))
+
+### Build
+
+* npm-dev: Bump postcss-selector-parser from 7.1.6 to 7.2.1 in /app ([1b4366f](https://github.com/qaldak/cardkeeper/commit/1b4366f832cad7001cfc8183fe96f76e51cbf7f4))
+* release-tooling: Bump @semantic-release/exec from 8.0.0 to 8.0.1 ([b8671d4](https://github.com/qaldak/cardkeeper/commit/b8671d4f3838b6a0fde9db8eda20caff783f5b79))
+
+### CI
+
+* avoid empty chaos runs from automatic labels ([ad7aabe](https://github.com/qaldak/cardkeeper/commit/ad7aabeed3e765a3affb1b8ecea95b018bf87ab9)), closes [#141](https://github.com/qaldak/cardkeeper/issues/141)
+
 ## [0.29.9](https://github.com/qaldak/cardkeeper/compare/v0.29.8...v0.29.9) (2026-12-25)
 
 ### Maintenance
