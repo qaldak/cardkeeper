@@ -1,3 +1,15 @@
+## [0.29.11](https://github.com/qaldak/cardkeeper/compare/v0.29.10...v0.29.11) (2026-12-25)
+
+### Maintenance
+
+* npm: Bump vue-router from 5.7.5 to 5.7.6 in /app ([13711c9](https://github.com/qaldak/cardkeeper/commit/13711c90397f2fdc5e972efe9ffabd5a0c709e1c))
+
+### Build
+
+* npm-dev: Bump vue-tsc from 3.4.3 to 3.4.4 in /app ([b7aeaf1](https://github.com/qaldak/cardkeeper/commit/b7aeaf14cedcd51795d22d1a20efd767bac54ba1))
+* release-tooling: Bump @semantic-release/github ([4b5060f](https://github.com/qaldak/cardkeeper/commit/4b5060f0fa46be7874453297d09cbd8fe7dde0ce))
+* release-tooling: Bump semantic-release from 26.0.2 to 26.0.3 ([dcb2576](https://github.com/qaldak/cardkeeper/commit/dcb2576dbcb9774c752703ab2d0b8c9cf856b7f8))
+
 ## [0.29.10](https://github.com/qaldak/cardkeeper/compare/v0.29.9...v0.29.10) (2026-12-25)
 
 ### Maintenance
