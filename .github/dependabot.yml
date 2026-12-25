@@ -1,9 +1,12 @@
 version: 2
+# Every update entry sets `labels: []`: a label on a pull request starts a skipped run of the chaos workflow
+# (.github/workflows/chaos.yml, docs/adr/0032-no-automatic-labels-and-path-filter-for-chaos-runs.md).
 updates:
   # Application dependencies. Production dependency updates ship in the image, so they are
   # released as a patch ("chore" = patch); development-only updates do not trigger a release.
   - package-ecosystem: "npm"
     directory: "/app"
+    labels: []
     schedule:
       interval: "weekly"
     # New versions are proposed only 3 days after their release (ADR 0031); security updates do not wait.
@@ -36,6 +39,7 @@ updates:
   # The branch names "prisma", so the chaos workflow always runs (ADR 0030).
   - package-ecosystem: "npm"
     directory: "/app/migrate"
+    labels: []
     schedule:
       interval: "weekly"
     # New versions are proposed only 3 days after their release (ADR 0031); security updates do not wait.
@@ -52,6 +56,7 @@ updates:
   # Container chaos tests (chaos/): development only, so updates do not trigger a release.
   - package-ecosystem: "npm"
     directory: "/chaos"
+    labels: []
     schedule:
       interval: "weekly"
     # New versions are proposed only 3 days after their release (ADR 0031); security updates do not wait.
@@ -71,6 +76,7 @@ updates:
   # Release tooling (semantic-release) in the repository root.
   - package-ecosystem: "npm"
     directory: "/"
+    labels: []
     schedule:
       interval: "weekly"
     # New versions are proposed only 3 days after their release (ADR 0031); security updates do not wait.
@@ -90,6 +96,7 @@ updates:
   # The chaos workflow runs "chore: docker:" (ADR 0030).
   - package-ecosystem: "docker"
     directory: "/app"
+    labels: []
     schedule:
       interval: "weekly"
     commit-message:
@@ -101,6 +108,7 @@ updates:
 
   - package-ecosystem: "docker-compose"
     directory: "/"
+    labels: []
     schedule:
       interval: "weekly"
     commit-message:
@@ -113,6 +121,7 @@ updates:
   # Actions are pinned by commit SHA with the version as a comment; Dependabot updates both (ADR 0031).
   - package-ecosystem: "github-actions"
     directory: "/"
+    labels: []
     schedule:
       interval: "weekly"
     # New versions are proposed only 3 days after their release (ADR 0031); security updates do not wait.

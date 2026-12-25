@@ -6,9 +6,22 @@ name: Chaos tests
 # add-chaos-tests). Dependabot updates of tooling, Actions, icons and fonts are skipped unless the label is added
 # (docs/adr/0030-chaos-runs-for-dependabot-updates.md). On amd64 and arm64 (the Raspberry Pi), 15 minutes at most per
 # run (D-19).
+#
+# Only a pull request that changes something the chaos stack is built from starts it: the app and its image (without
+# its unit and integration tests), the chaos tests, the Compose file, the Makefile and this workflow. A pull request
+# that changes only docs, specs or the delivery harness does not (docs/adr/0032-no-automatic-labels-and-path-filter-for-chaos-runs.md).
+# GitHub cannot filter `labeled` by the name of the label, so every label creates a run; Dependabot and semantic-release
+# therefore add no labels (.github/dependabot.yml, .releaserc.json), and only the label `chaos` is set by hand.
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, labeled]
+    paths:
+      - "app/**"
+      - "!app/tests/**"
+      - "chaos/**"
+      - "docker-compose.yml"
+      - "Makefile"
+      - ".github/workflows/chaos.yml"
   workflow_dispatch:
 
 permissions:

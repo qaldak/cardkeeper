@@ -4,6 +4,7 @@
 - **Date:** 2026-12-17
 - **Origin:** User requirement (User instruction 2026-12-17: chaos tests for a database outage, a hard container kill, broken environment variables and network loss); the choices below are user decisions D-01 to D-26 of the change `add-chaos-tests`, recorded in `openspec/changes/archive/2026-12-18-add-chaos-tests/decisions.md`.
 - **Specs:** [`operations`](../../openspec/specs/operations/spec.md), [`development-release`](../../openspec/specs/development-release/spec.md), [`user-interface`](../../openspec/specs/user-interface/spec.md), [`users-access`](../../openspec/specs/users-access/spec.md), [`security`](../../openspec/specs/security/spec.md), [`game-adapters`](../../openspec/specs/game-adapters/spec.md)
+- **Amended by:** [ADR 0032](0032-no-automatic-labels-and-path-filter-for-chaos-runs.md): the `pull_request` trigger of `chaos.yml` has a path filter, and no tool adds labels automatically, so only the label `chaos` starts a label run.
 
 ## Context
 

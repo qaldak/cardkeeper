@@ -1,7 +1,7 @@
 # Development and Release Specification
 
 ## Purpose
-Development and publishing: local development in containers, tests, CI, automatic releases, dependency updates, license and working agreements of the user. Decisions: [ADR 0015](../../../docs/adr/0015-semantic-release-and-versions.md), [ADR 0016](../../../docs/adr/0016-multi-arch-image-native-build.md), [ADR 0017](../../../docs/adr/0017-license-polyform-noncommercial.md), [ADR 0018](../../../docs/adr/0018-main-branch-protection.md), [ADR 0024](../../../docs/adr/0024-english-for-code-and-docs.md), [ADR 0028](../../../docs/adr/0028-chaos-tests-and-database-outage.md), [ADR 0029](../../../docs/adr/0029-delivery-harness.md), [ADR 0030](../../../docs/adr/0030-chaos-runs-for-dependabot-updates.md), [ADR 0031](../../../docs/adr/0031-known-vulnerabilities-and-supply-chain.md).
+Development and publishing: local development in containers, tests, CI, automatic releases, dependency updates, license and working agreements of the user. Decisions: [ADR 0015](../../../docs/adr/0015-semantic-release-and-versions.md), [ADR 0016](../../../docs/adr/0016-multi-arch-image-native-build.md), [ADR 0017](../../../docs/adr/0017-license-polyform-noncommercial.md), [ADR 0018](../../../docs/adr/0018-main-branch-protection.md), [ADR 0024](../../../docs/adr/0024-english-for-code-and-docs.md), [ADR 0028](../../../docs/adr/0028-chaos-tests-and-database-outage.md), [ADR 0029](../../../docs/adr/0029-delivery-harness.md), [ADR 0030](../../../docs/adr/0030-chaos-runs-for-dependabot-updates.md), [ADR 0031](../../../docs/adr/0031-known-vulnerabilities-and-supply-chain.md), [ADR 0032](../../../docs/adr/0032-no-automatic-labels-and-path-filter-for-chaos-runs.md).
 
 ## Requirements
 
@@ -235,3 +235,37 @@ Source: User instruction 2026-12-18; decisions D-01, D-02, D-05 to D-08, D-11 of
 - GIVEN a skipped pull request of Dependabot
 - WHEN the label `chaos` is added
 - THEN the chaos workflow runs
+
+### Requirement: Chaos runs only for changes of the stack
+A pull request SHALL start the chaos workflow only when it changes `app/` outside `app/tests/`, `chaos/`, `docker-compose.yml`, the `Makefile` or `.github/workflows/chaos.yml`; the manual start stays possible for every branch.
+Source: User instruction 2026-12-25 (path filter, issue #141); `.github/workflows/chaos.yml`; ADR 0032 | Origin: user requirement
+
+#### Scenario: Documentation only
+- GIVEN a pull request that changes only `docs/`, `openspec/`, `harness/` or `README.md`
+- WHEN it is opened
+- THEN the chaos workflow does not run
+
+#### Scenario: Change of the app
+- GIVEN a pull request that changes `app/server/db.ts`
+- WHEN it is opened
+- THEN the chaos workflow runs on amd64 and arm64
+
+#### Scenario: Tests of the app only
+- GIVEN a pull request that changes only files in `app/tests/`
+- WHEN it is opened
+- THEN the chaos workflow does not run
+
+### Requirement: No automatic labels on pull requests
+Dependabot and semantic-release SHALL add no labels to pull requests, so that the label `chaos` is the only label that starts the chaos workflow and no other label creates a skipped run.
+Source: User instruction 2026-12-25 (issue #141); `.github/dependabot.yml` (`labels: []`), `.releaserc.json` (`releasedLabels: false`); ADR 0032 | Origin: user requirement
+
+#### Scenario: Dependabot pull request
+- GIVEN Dependabot opens a pull request
+- WHEN it is opened
+- THEN it carries no label
+- AND the chaos workflow has no run for a label
+
+#### Scenario: Release
+- GIVEN a pull request was merged and semantic-release publishes a version
+- WHEN the release is created
+- THEN the pull request gets no label `released`
