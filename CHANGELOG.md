@@ -1,3 +1,18 @@
+## [0.29.12](https://github.com/qaldak/cardkeeper/compare/v0.29.11...v0.29.12) (2026-12-29)
+
+### Maintenance
+
+* npm: Bump node-forge from 1.4.5 to 1.5.0 in /app ([e5dbc51](https://github.com/qaldak/cardkeeper/commit/e5dbc5168c86076959eda982412664fbfc41575c))
+* npm: Bump vue-router in /app in the runtime group ([ee7b47c](https://github.com/qaldak/cardkeeper/commit/ee7b47ceb66174d8c57f3c4141444da427f2b3c1))
+
+### Build
+
+* group Dependabot minor and patch updates ([2c5fb9a](https://github.com/qaldak/cardkeeper/commit/2c5fb9a17c6de5f98cb9891c9f4816ee13222281)), closes [#155](https://github.com/qaldak/cardkeeper/issues/155)
+
+### Documentation
+
+* record the open promzard and postcss-selector-parser vulnerabilities ([f2b7ddc](https://github.com/qaldak/cardkeeper/commit/f2b7ddcf415dbaf86330bed5683059ded849a5ae)), references [#157](https://github.com/qaldak/cardkeeper/issues/157)
+
 ## [0.29.11](https://github.com/qaldak/cardkeeper/compare/v0.29.10...v0.29.11) (2026-12-25)
 
 ### Maintenance
