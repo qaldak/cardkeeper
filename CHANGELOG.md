@@ -1,3 +1,9 @@
+## [0.29.13](https://github.com/qaldak/cardkeeper/compare/v0.29.12...v0.29.13) (2026-12-31)
+
+### Maintenance
+
+* npm: Bump minimatch from 11.0.18 to 11.0.31 in /app ([a325d7e](https://github.com/qaldak/cardkeeper/commit/a325d7e66a882f92a41f9368e89f64081f8261b2))
+
 ## [0.29.12](https://github.com/qaldak/cardkeeper/compare/v0.29.11...v0.29.12) (2026-12-29)
 
 ### Maintenance
