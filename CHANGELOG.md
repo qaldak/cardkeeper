@@ -1,3 +1,9 @@
+## [0.29.14](https://github.com/qaldak/cardkeeper/compare/v0.29.13...v0.29.14) (2027-01-01)
+
+### Maintenance
+
+* npm: Bump js-yaml from 4.3.2 to 4.3.3 in /app ([22ba297](https://github.com/qaldak/cardkeeper/commit/22ba297e0d2931d7a97a91f2400e55f0ad84eee0))
+
 ## [0.29.13](https://github.com/qaldak/cardkeeper/compare/v0.29.12...v0.29.13) (2026-12-31)
 
 ### Maintenance
